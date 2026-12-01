@@ -122,17 +122,36 @@ def updateTask(NewTask: Task):
 
 
 class reorderReq(BaseModel):
-    taskIds: list
+    taskIds: list[str]
 
 
-@app.get("tasks/reorder")
+@app.put("tasks/reorder/")
 async def reorder(req: reorderReq):
-    return 1
-    # TODO: Finish this
-    raw = req.model_dump()
-    tasks = await getTasks()
-    for task, id in tasks, raw:
-        pass
+    requestedIds = req.taskIds
+    if len(requestedIds) != len(set(requestedIds)):
+        raise HTTPException(status_code=400, detail="IDs cannot be duped")
+    with conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT id FROM taskList")
+        rows = cursor.fetchall()
+        existingIds = {row["id"] for row in rows}
+        if set(requestedIds) != existingIds:
+            raise HTTPException(
+                status_code=400,
+                detail="Task IDs do not match the stored tasks",
+            )
+
+        updates = [(index + 1, taskId) for index, taskId in enumerate(requestedIds)]
+
+        cursor.executemany(
+            """
+            UPDATE taskList
+            SET taskOrder = ?
+            WHERE id = ?
+            """,
+            updates,
+        )
+    return {"status": "ok", "taskIds": requestedIds}
 
 
 @app.get("/health")

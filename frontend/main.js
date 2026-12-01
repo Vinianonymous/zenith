@@ -87,7 +87,7 @@ resetBTN.addEventListener("click", () => {
 });
 // TASK HANDLING
 let taskDragged = null;
-import { getTasks, newTask, updateTask, deleteTask } from "./api.js";
+import { getTasks, newTask, updateTask, deleteTask, reorder } from "./api.js";
 import "./task.js";
 const addTaskBtn = document.getElementById("add-task-button");
 const addTaskDialog = document.getElementById("add-task-dialog");
@@ -116,9 +116,25 @@ taskList.addEventListener("dragover", (event) => {
     const halfway = task.getBoundingClientRect().top + task.getBoundingClientRect().height / 2;
     taskList.insertBefore(taskDragged, event.clientY < halfway ? task : task.nextSibling);
 });
-taskList.addEventListener("drop", (event) => {
+taskList.addEventListener("drop", async (event) => {
     event.preventDefault();
     taskDragged = null;
+    // TODO: Implement backend saving order here
+    const taskElements = taskList.querySelectorAll("task-element");
+    const taskEleIds = Array.from(taskElements).map((element) => element.id);
+    const tasksIds = new Map(tasks.map((task) => [task.id, task]));
+    tasks = taskEleIds.map((id, index) => {
+        const task = tasksIds.get(id);
+        if (!task) {
+            throw new Error("Could not find task ID;");
+        }
+        return {
+            ...task,
+            taskOrder: index + 1,
+        };
+    });
+    renderTasks(tasks);
+    await reorder(taskEleIds);
 });
 taskList.addEventListener("dragend", () => {
     taskDragged = null;
