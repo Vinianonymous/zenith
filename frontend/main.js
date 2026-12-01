@@ -86,11 +86,43 @@ resetBTN.addEventListener("click", () => {
     localStorage.setItem("globalTime", "0");
 });
 // TASK HANDLING
+let taskDragged = null;
 import { getTasks, newTask, updateTask, deleteTask } from "./api.js";
 import "./task.js";
 const addTaskBtn = document.getElementById("add-task-button");
 const addTaskDialog = document.getElementById("add-task-dialog");
 const taskList = document.getElementById("task-list");
+taskList.addEventListener("dragstart", (event) => {
+    const task = event.target instanceof Element ? event.target.closest("task-element") : null;
+    if (!task)
+        return;
+    taskDragged = task;
+    const transfer = event.dataTransfer;
+    if (!transfer)
+        return;
+    transfer.effectAllowed = "move";
+});
+taskList.addEventListener("dragover", (event) => {
+    if (!taskDragged)
+        return;
+    event.preventDefault();
+    const transfer = event.dataTransfer;
+    if (!transfer)
+        return;
+    transfer.dropEffect = "move";
+    const task = event.target instanceof Element ? event.target.closest("task-element") : null;
+    if (!task || task === taskDragged)
+        return;
+    const halfway = task.getBoundingClientRect().top + task.getBoundingClientRect().height / 2;
+    taskList.insertBefore(taskDragged, event.clientY < halfway ? task : task.nextSibling);
+});
+taskList.addEventListener("drop", (event) => {
+    event.preventDefault();
+    taskDragged = null;
+});
+taskList.addEventListener("dragend", () => {
+    taskDragged = null;
+});
 let tasks = [];
 async function refreshTasks() {
     try {

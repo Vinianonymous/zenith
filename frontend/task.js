@@ -37,8 +37,8 @@ class TaskElement extends HTMLElement {
           </form>
       </dialog>
    
-      <div id="task-card">
-       <span id="drag-handle" draggable="true" aria-label="Reorder task">⠿</span>
+      <div id="task-card" draggable="true">
+       <span id="drag-handle" aria-label="Reorder task">⠿</span>
         <div id="order">${order}</div>
         <div>${title}</div>
         <div id="exec-stopwatch" hidden=true>00:00:00</div>
@@ -60,7 +60,6 @@ class TaskElement extends HTMLElement {
                 stopwatch.isCounting = false;
                 execButton.textContent = "Execute Task";
                 stopwatchL.hidden = true;
-                // TODO: Implement a way to save the time
                 const saveTime = {
                     title: title,
                     desc: desc,
