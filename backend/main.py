@@ -1,9 +1,9 @@
 from pydantic import BaseModel
 from pathlib import Path
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-
+import logging
 import sqlite3
 
 conn = sqlite3.connect("tasks.db", check_same_thread=False)
@@ -47,6 +47,9 @@ class Task(BaseModel):
     taskOrder: int
 
 
+logger = logging.getLogger(__name__)
+
+
 @app.get("/tasks")
 def getTasks():
     try:
@@ -56,11 +59,13 @@ def getTasks():
                 "SELECT id, title, desc, due, timeSpent,taskOrder FROM taskList ORDER BY taskOrder ASC"
             )
             rows = cursor.fetchall()
-            taskList = [dict(row) for row in rows]
-            return taskList
-    except sqlite3.OperationalError:
-        createTaskTable()
-        return []
+            return [dict(row) for row in rows]
+    except sqlite3.DatabaseError as error:
+        logger.exception("Failed to Load Tasks from SQLite")
+        raise HTTPException(
+            status_code=500,
+            detail="The Task Database could not be read",
+        ) from error
 
 
 @app.post("/tasks")

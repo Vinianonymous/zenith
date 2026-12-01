@@ -1,6 +1,10 @@
 const apiURL = "http://localhost:8000/";
 export async function getTasks() {
     const response = await fetch(apiURL + "tasks");
+    if (!response.ok) {
+        const message = await response.text();
+        throw new Error(`Could not load tasks: ${response.status} ${message}`);
+    }
     return await response.json();
 }
 export async function newTask(task) {

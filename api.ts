@@ -11,6 +11,10 @@ export type Task = {
 
 export async function getTasks(): Promise<Task[]> {
   const response = await fetch(apiURL + "tasks");
+  if (!response.ok) {
+    const message = await response.text();
+    throw new Error(`Could not load tasks: ${response.status} ${message}`);
+  }
   return await response.json();
 }
 

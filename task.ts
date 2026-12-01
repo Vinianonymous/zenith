@@ -99,6 +99,8 @@ class TaskElement extends HTMLElement {
     idE.innerHTML = `ID: ${id}`;
     timeSpentE.innerHTML = `Time Spent On Task: ${timeSpent}`;
 
+    const element = this.shadow.getElementById("task-card") as HTMLDivElement;
+    element.draggable = true;
     const deleteButton = this.shadow.getElementById("delete-button") as HTMLButtonElement;
     deleteButton.addEventListener("click", () => {
       console.log("delete clicked");

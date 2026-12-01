@@ -1,5 +1,4 @@
 // TODO: Make order update when task is deleted
-// TODO: Add drag-drop functionality for task reordering
 
 // SETTINGS HANDLING
 import { Settings, loadSettings } from "./settings.js";
@@ -99,10 +98,16 @@ const addTaskBtn = document.getElementById("add-task-button") as HTMLButtonEleme
 const addTaskDialog = document.getElementById("add-task-dialog") as HTMLDialogElement;
 const taskList = document.getElementById("task-list") as HTMLDivElement;
 let tasks: Task[] = [];
-async function loadTasks() {
-  return await getTasks();
+async function refreshTasks() {
+  try {
+    tasks = await getTasks();
+    renderTasks(tasks);
+  } catch (error) {
+    console.error(error);
+    taskList.textContent = "Tasks Could not be loaded";
+  }
 }
-tasks = await loadTasks();
+await refreshTasks();
 
 function createTaskElement(task: Task) {
   const element = document.createElement("task-element") as HTMLElement;
@@ -123,7 +128,6 @@ function renderTasks(tasks: Task[]) {
     taskList.appendChild(ele);
   });
 }
-renderTasks(tasks);
 
 addTaskBtn.addEventListener("click", () => {
   console.log("the event listener is working!");
@@ -175,8 +179,7 @@ document.addEventListener("task-delete", async (event) => {
   const taskId = (event as CustomEvent).detail.taskId;
   try {
     await deleteTask(taskId);
-    tasks = await loadTasks();
-    renderTasks(tasks);
+    await refreshTasks();
   } catch (error) {
     console.error(error);
   }
@@ -186,8 +189,7 @@ document.addEventListener("task-edit", async (event: Event) => {
   const newTask = (event as CustomEvent).detail.newTask;
   try {
     await updateTask(newTask);
-    tasks = await loadTasks();
-    renderTasks(tasks);
+    await refreshTasks();
   } catch (error) {
     console.error(error);
   }
