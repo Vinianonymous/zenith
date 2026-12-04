@@ -143,8 +143,8 @@ taskList.addEventListener("drop", async (event) => {
       taskOrder: index + 1,
     };
   });
-  renderTasks(tasks);
   await reorder(taskEleIds);
+  renderTasks(tasks);
 });
 
 taskList.addEventListener("dragend", () => {

@@ -51,3 +51,14 @@ export async function updateTask(task: Task) {
   });
   return await response.json();
 }
+
+export async function reorder(taskIds: string[]) {
+  const response = await fetch(apiURL + "tasks/reorder/", {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ taskIds }),
+  });
+  return await response.json();
+}

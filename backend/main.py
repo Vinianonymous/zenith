@@ -125,7 +125,7 @@ class reorderReq(BaseModel):
     taskIds: list[str]
 
 
-@app.put("tasks/reorder/")
+@app.put("/tasks/reorder/")
 async def reorder(req: reorderReq):
     requestedIds = req.taskIds
     if len(requestedIds) != len(set(requestedIds)):
