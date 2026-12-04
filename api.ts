@@ -60,5 +60,10 @@ export async function reorder(taskIds: string[]) {
     },
     body: JSON.stringify({ taskIds }),
   });
-  return await response.json();
+  if (response.ok) {
+    return await response.json();
+  } else {
+    const message = await response.text();
+    throw new Error(`Could not reorder: ${response.status} ${message}`);
+  }
 }

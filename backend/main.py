@@ -6,7 +6,8 @@ from fastapi.staticfiles import StaticFiles
 import logging
 import sqlite3
 
-conn = sqlite3.connect("tasks.db", check_same_thread=False)
+DB_PATH = Path(__file__).resolve().parent / "tasks.db"
+conn = sqlite3.connect(DB_PATH, check_same_thread=False)
 conn.row_factory = sqlite3.Row
 
 
@@ -93,10 +94,32 @@ class deleteRequest(BaseModel):
 
 @app.delete("/tasks")
 def deleteTask(delReq: deleteRequest):
-    raw = delReq.model_dump()
     with conn:
         cursor = conn.cursor()
-        cursor.execute("DELETE FROM taskList WHERE id = ?", (raw["taskID"],))
+
+        cursor.execute(
+            "SELECT taskOrder FROM taskList WHERE id = ?",
+            (delReq.taskID,),
+        )
+        row = cursor.fetchone()
+
+        if row is None:
+            raise HTTPException(status_code=404, detail="Task not found")
+
+        deletedOrder = row["taskOrder"]
+
+        cursor.execute(
+            "DELETE FROM taskList WHERE id = ?",
+            (delReq.taskID,),
+        )
+        cursor.execute(
+            """
+            UPDATE taskList
+            SET taskOrder = taskOrder - 1
+            WHERE taskOrder > ?
+            """,
+            (deletedOrder,),
+        )
     return {"status": "ok"}
 
 

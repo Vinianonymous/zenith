@@ -119,7 +119,6 @@ taskList.addEventListener("dragover", (event) => {
 taskList.addEventListener("drop", async (event) => {
     event.preventDefault();
     taskDragged = null;
-    // TODO: Implement backend saving order here
     const taskElements = taskList.querySelectorAll("task-element");
     const taskEleIds = Array.from(taskElements).map((element) => element.id);
     const tasksIds = new Map(tasks.map((task) => [task.id, task]));
@@ -133,8 +132,14 @@ taskList.addEventListener("drop", async (event) => {
             taskOrder: index + 1,
         };
     });
-    renderTasks(tasks);
-    await reorder(taskEleIds);
+    try {
+        await reorder(taskEleIds);
+        renderTasks(tasks);
+    }
+    catch (error) {
+        console.error(error);
+        await refreshTasks();
+    }
 });
 taskList.addEventListener("dragend", () => {
     taskDragged = null;
