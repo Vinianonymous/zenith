@@ -26,7 +26,12 @@ export async function newTask(task: Task) {
     },
     body: JSON.stringify(task),
   });
-  return await response.json();
+  if (!response.ok) {
+    const message = response.text();
+    throw new Error(`Could not add task: ${response.status} ${message}`);
+  } else {
+    return await response.json();
+  }
 }
 
 export async function deleteTask(taskID: string) {
@@ -37,8 +42,12 @@ export async function deleteTask(taskID: string) {
     },
     body: JSON.stringify({ taskID }),
   });
-
-  return await response.json();
+  if (!response.ok) {
+    const message = response.text();
+    throw new Error(`Could not delete task: ${response.status} ${message}`);
+  } else {
+    return await response.json();
+  }
 }
 
 export async function updateTask(task: Task) {
@@ -49,7 +58,12 @@ export async function updateTask(task: Task) {
     },
     body: JSON.stringify(task),
   });
-  return await response.json();
+  if (!response.ok) {
+    const message = response.text();
+    throw new Error(`Could not edit task:  ${response.status} ${message}`);
+  } else {
+    return await response.json();
+  }
 }
 
 export async function reorder(taskIds: string[]) {
