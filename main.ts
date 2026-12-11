@@ -222,6 +222,10 @@ formE.addEventListener("submit", async (event) => {
   try {
     await newTask(task);
     console.log(task);
+
+    // TOOD: Is this better than just tasks.push?
+    // tasks = await getTasks();
+
     console.log("task added");
   } catch (error) {
     console.log(`error: ${error}`);

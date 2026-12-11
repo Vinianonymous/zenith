@@ -23,21 +23,250 @@
         <p>A Zenith represents the highest point an object can reach, according to your reference, in the sky. My objective with this app is make you reach your "Zenith" in your tasks, so that your work improves along with your life.</p>
       </div>
 
-      <div id="Usage">
-        <h3>Usage:</h3>
-        <h4>Main Page (Index.html)</h4>
-        <div>
-          Task display:
-        </div>
-        <div>
-          Routines:
-        </div>
-        <h4>
-          Goals page
-        </h4>
-        <div> Goal addition</div>
+      <div id="Overview">
+        <h3>What Zenith does</h3>
+        <p>
+          Zenith is a task manager built around focused, measured work. Instead
+          of only listing what you have to do, it helps you start a task, keep
+          time on it, and take planned breaks, so effort and rest stay in
+          balance.
+        </p>
+        <ul>
+          <li>
+            <strong>Task management:</strong> create, edit, delete and reorder
+            tasks, each with a title, description, due date and recorded time.
+          </li>
+          <li>
+            <strong>Task execution timer:</strong> start a task and Zenith times
+            the session, then saves the time spent to that task.
+          </li>
+          <li>
+            <strong>Global stopwatch:</strong> a separate timer for everything
+            that is not tied to a single task, with save and reset.
+          </li>
+          <li>
+            <strong>Work cycles:</strong> a user-defined cycle of focused work
+            that ends with a prompt, followed by a shorter intercycle break.
+          </li>
+          <li>
+            <strong>Custom reminders:</strong> your own intercycle messages and
+            an optional alarm sound that plays when a cycle ends.
+          </li>
+          <li>
+            <strong>Saved preferences:</strong> settings persist in your browser
+            between visits, and tasks are stored by the local backend.
+          </li>
+        </ul>
       </div>
 
+      <div id="Usage">
+        <h3>Usage:</h3>
+
+        <h4>Main Page (index.html)</h4>
+
+        <p><strong>Task display:</strong></p>
+        <p>
+          Every task appears as a card in the task list. Cards are sorted by
+          their order value and show the task title, a drag handle, an
+          <em>Execute Task</em> button, a <em>More Info</em> button and a
+          <em>Delete</em> button. Once a task has been executed, its accumulated
+          time is kept and shown again whenever you open it.
+        </p>
+
+        <p><strong>Adding a task:</strong></p>
+        <ol>
+          <li>Press <em>Add Task</em> under the task list.</li>
+          <li>Fill in a title, a description and a due date.</li>
+          <li>
+            Press <em>Add Task</em> in the dialog to save it, or
+            <em>Cancel</em> to discard it. The due date defaults to today.
+          </li>
+        </ol>
+
+        <p><strong>Editing, deleting and reordering:</strong></p>
+        <ul>
+          <li>
+            <em>More Info</em> opens the task dialog, where you can change the
+            title, description and due date, as well as view the task's ID and
+            the time spent on it.
+          </li>
+          <li>
+            <em>Delete</em> removes the task. While a task is being executed,
+            that same button reads <em>Finish</em> and stops the session
+            instead.
+          </li>
+          <li>
+            Drag a card by its handle and drop it between other cards to change
+            the order. The new order is saved immediately.
+          </li>
+        </ul>
+
+        <p><strong>Executing a task:</strong></p>
+        <p>
+          <em>Execute Task</em> starts a stopwatch on that card and pauses the
+          global stopwatch so the two never run at the same time. Press
+          <em>Stop Execution</em> when you are done: the time is added to the
+          task and saved, and the global stopwatch stays paused until you
+          restart it.
+        </p>
+
+        <p><strong>Global stopwatch:</strong></p>
+        <ul>
+          <li><em>Start Stopwatch</em> starts or pauses the large timer.</li>
+          <li><em>Save Stopwatch</em> stores the current time in your browser.</li>
+          <li><em>Reset Stopwatch</em> sets it back to 00:00:00 and saves that.</li>
+        </ul>
+
+        <p><strong>Routines (cycles and intercycles):</strong></p>
+        <p>
+          When cycles are enabled, Zenith marks the end of each work cycle with
+          a dialog. The dialog shows one of your intercycle messages (cycling
+          through the list in order) and, if enabled, plays your alarm sound.
+          From there you can:
+        </p>
+        <ul>
+          <li>
+            <em>Enter Intercycle</em> to start the break timer. The button
+            becomes <em>Pause</em> while the break counts down and
+            <em>Resume</em> after you pause it.
+          </li>
+          <li>
+            <em>Acknowledge</em> to close the dialog, reset the break timer and
+            return to work.
+          </li>
+        </ul>
+        <p>
+          Cycle and intercycle lengths are set in minutes on the settings page,
+          along with the messages that appear between cycles.
+        </p>
+
+        <h4>Settings page (settings.html)</h4>
+        <ul>
+          <li>
+            <strong>Cycle Enabled:</strong> turns the cycle alarm on or off.
+          </li>
+          <li>
+            <strong>Cycle Period (minutes):</strong> how long one work cycle
+            lasts. Defaults to 15 minutes.
+          </li>
+          <li>
+            <strong>Intercycle Period (minutes):</strong> how long the break
+            between cycles lasts. Defaults to 5 minutes.
+          </li>
+          <li>
+            <strong>Intercycle Messages:</strong> one message per line. These
+            are shown, in rotation, each time a cycle ends. Defaults include
+            "Pray", "Stretch" and "Toggle Standing/Sitting work".
+          </li>
+          <li>
+            <strong>Alarm enabled:</strong> plays a sound when a cycle ends.
+          </li>
+          <li>
+            <strong>Alarm sound (file path):</strong> path to the audio file
+            used for that alarm.
+          </li>
+        </ul>
+        <p>
+          Press <em>Save</em> to keep your changes. Settings are stored in your
+          browser, so they stay the same until you change or clear them.
+        </p>
+
+        <h4>Goals page</h4>
+        <div>
+          Goal addition is planned but not part of the current version. The
+          roadmap includes associating tasks with goals or projects, so progress
+          can be tracked above the level of a single task.
+        </div>
+      </div>
+
+      <div id="Tips">
+        <h3>Getting the most out of Zenith</h3>
+        <ul>
+          <li>
+            Keep tasks small enough to finish in one or two cycles; short tasks
+            make it easier to judge how long your work really takes.
+          </li>
+          <li>
+            Write intercycle messages that describe something you can actually
+            do in a few minutes, such as stretching, drinking water or changing
+            posture.
+          </li>
+          <li>
+            Use the global stopwatch for open-ended work and the per-task timer
+            when you want a record of time spent on a specific task.
+          </li>
+          <li>
+            Reorder the list so the task you intend to start next is at the top;
+            the order acts as a lightweight plan for the day.
+          </li>
+          <li>
+            Give every task a realistic due date, even if it is far away. The
+            date is what turns a list of ideas into a schedule.
+          </li>
+        </ul>
+      </div>
+
+      <div id="FAQ">
+        <h3>Frequently asked questions</h3>
+        <p><strong>Where is my data stored?</strong></p>
+        <p>
+          Tasks are kept by the local backend that comes with Zenith, while
+          settings and the global stopwatch time are kept in your browser's
+          local storage. Clearing site data removes the browser-side values.
+        </p>
+
+        <p><strong>Why did my global stopwatch stop?</strong></p>
+        <p>
+          Starting a task pauses the global stopwatch, and finishing the task
+          leaves it paused. This avoids counting the same minutes twice. Press
+          <em>Start Stopwatch</em> to continue it.
+        </p>
+
+        <p><strong>Can I use Zenith without cycles?</strong></p>
+        <p>
+          Yes. Cycles are off by default. Everything else, including task
+          timers and the global stopwatch, works without them.
+        </p>
+
+        <p><strong>What happens if I close the page mid-task?</strong></p>
+        <p>
+          Time is saved when you stop a task, not continuously. Finish the
+          session before leaving the page to keep the full duration.
+        </p>
+
+        <p><strong>Do I need an account?</strong></p>
+        <p>
+          No. Zenith runs locally, with no sign-up and no cloud sync. It is a
+          personal tool, not a service.
+        </p>
+      </div>
+
+      <div id="Roadmap">
+        <h3>Roadmap</h3>
+        <ul>
+          <li>Goal and project tracking, with tasks associated to each goal.</li>
+          <li>
+            Pillars of Life: a radar chart built from a daily log of your own
+            metrics.
+          </li>
+          <li>
+            Optional AI insights into the patterns visible across your usage.
+          </li>
+          <li>
+            A standalone desktop time tracker spanning browser and desktop apps.
+          </li>
+        </ul>
+      </div>
+
+      <div id="Credits">
+        <h3>About the project</h3>
+        <p>
+          Zenith is an independent, personal project: a task manager designed to
+          make focused work easier to start and easier to measure, without
+          turning productivity into another chore. Feedback, bug reports and
+          ideas are welcome through the contact links below.
+        </p>
+      </div>
     </main>
 
     <footer>
