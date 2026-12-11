@@ -50,7 +50,12 @@ ack.addEventListener("click", () => {
     ack.textContent = "Acknowledge";
     enterIC.textContent = "Enter Intercycle";
 });
-let cycles = 0;
+let cycles = Number(localStorage.getItem("cycleNumber")) || 0;
+const resetCycles = document.getElementById("res-cycle");
+resetCycles.addEventListener("click", () => {
+    cycles = 0;
+    localStorage.setItem("cycleNumber", String(cycles));
+});
 document.addEventListener("cycle", () => {
     console.log("Cycle Occurred");
     localStorage.setItem("globalTime", String(globalSBackend.secondsElapsed));
@@ -66,6 +71,7 @@ document.addEventListener("cycle", () => {
         : ["No messsages Set up!"];
     messageE.textContent = messages[cycles % messages.length];
     cycles = (cycles + 1) % messages.length;
+    localStorage.setItem("cycleNumber", String(cycles));
     cycleDialog.showModal();
 });
 document.addEventListener("task-exec-init", () => {
