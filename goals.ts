@@ -1,10 +1,5 @@
 const goalList = document.getElementById("goal-list") as HTMLDivElement;
-
-type Goal = {
-  name: String;
-  aTasksIds: String[];
-  id: String;
-};
+import { Goal } from "./api.js";
 
 function renderGoals() {
   console.log("dud");

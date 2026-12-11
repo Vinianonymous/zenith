@@ -7,6 +7,7 @@ export type Task = {
   id: string;
   timeSpent: number;
   taskOrder: number;
+  aGoals: string[];
 };
 
 export async function getTasks(): Promise<Task[]> {
@@ -80,4 +81,19 @@ export async function reorder(taskIds: string[]) {
     const message = await response.text();
     throw new Error(`Could not reorder: ${response.status} ${message}`);
   }
+}
+
+// Goals management
+export type Goal = {
+  name: string;
+  aTasksIds: string[];
+  id: string;
+};
+
+export async function getGoals(): Promise<Goal[]> {
+  return [
+    { id: "goal-1", name: "Learn TypeScript", aTasksIds: [] },
+    { id: "goal-2", name: "Ship Zenith", aTasksIds: [] },
+    { id: "goal-3", name: "Exercise", aTasksIds: [] },
+  ];
 }

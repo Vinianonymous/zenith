@@ -14,6 +14,8 @@ class TaskElement extends HTMLElement {
         let timeSpent = Number(this.getAttribute("timeSpent")) || 0;
         const id = this.getAttribute("id") || "DANGER: NO ID";
         let order = Number(this.getAttribute("taskOrder")) || 1;
+        // [CHANGED] Guard against a missing attribute so rendering doesn't throw.
+        const associatedGoals = (this.getAttribute("aGoals") || "").split("\nSEP").filter(Boolean);
         // Render Data From attributes;
         const dueDate = new Date(due).toISOString().split("T")[0];
         this.shadow.innerHTML = `
@@ -67,6 +69,8 @@ class TaskElement extends HTMLElement {
                     due: due,
                     id: id,
                     taskOrder: order,
+                    // [ADDED] Backend requires aGoals, so preserve the task's goals.
+                    aGoals: associatedGoals,
                 };
                 updateTask(saveTime);
             }
@@ -137,6 +141,8 @@ class TaskElement extends HTMLElement {
                 due: formD.get("due"),
                 timeSpent: timeSpent,
                 taskOrder: order,
+                // [ADDED] Backend requires aGoals, so preserve the task's goals.
+                aGoals: associatedGoals,
             };
             const editEvent = new CustomEvent("task-edit", {
                 detail: {

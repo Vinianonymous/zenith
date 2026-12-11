@@ -1,4 +1,3 @@
-// TODO: Make order update when task is deleted
 
 // SETTINGS HANDLING
 import { Settings, loadSettings } from "./settings.js";
@@ -56,10 +55,10 @@ ack.addEventListener("click", () => {
 let cycles: number = Number(localStorage.getItem("cycleNumber")) || 0;
 
 const resetCycles = document.getElementById("res-cycle") as HTMLButtonElement;
-resetCycles.addEventListener("click", ()=>{
-	cycles = 0;
-	localStorage.setItem("cycleNumber", String(cycles));
-})
+resetCycles.addEventListener("click", () => {
+  cycles = 0;
+  localStorage.setItem("cycleNumber", String(cycles));
+});
 
 document.addEventListener("cycle", () => {
   console.log("Cycle Occurred");
@@ -102,11 +101,13 @@ resetBTN.addEventListener("click", () => {
 
 // TASK HANDLING
 let taskDragged: HTMLElement | null = null;
-import { getTasks, newTask, Task, updateTask, deleteTask, reorder } from "./api.js";
+import { getTasks, getGoals, newTask, Task, updateTask, deleteTask, reorder } from "./api.js";
 import "./task.js";
 const addTaskBtn = document.getElementById("add-task-button") as HTMLButtonElement;
 const addTaskDialog = document.getElementById("add-task-dialog") as HTMLDialogElement;
 const taskList = document.getElementById("task-list") as HTMLDivElement;
+// [ADDED] Goal selection in the Add Task dialog.
+const goalOptions = document.getElementById("goal-options") as HTMLFieldSetElement;
 
 taskList.addEventListener("dragstart", (event) => {
   const task =
@@ -174,7 +175,25 @@ async function refreshTasks() {
     taskList.textContent = "Tasks Could not be loaded";
   }
 }
+
+// [ADDED] Load the (currently dummy) goals into the Add Task dialog.
+async function refreshGoals() {
+  const goals = await getGoals();
+  goalOptions.innerHTML = "<legend>Goals:</legend>";
+  for (const goal of goals) {
+    const label = document.createElement("label");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.name = "goals";
+    box.value = goal.id;
+    label.append(box, ` ${goal.name}`);
+    goalOptions.appendChild(label);
+  }
+}
+
 await refreshTasks();
+// [ADDED] Populate the goal checkboxes once on load.
+await refreshGoals();
 
 function createTaskElement(task: Task) {
   const element = document.createElement("task-element") as HTMLElement;
@@ -184,6 +203,8 @@ function createTaskElement(task: Task) {
   element.setAttribute("timeSpent", String(task.timeSpent));
   element.setAttribute("taskOrder", String(task.taskOrder));
   element.setAttribute("id", task.id);
+  // [ADDED] Pass the task's goal IDs through to the custom element.
+  element.setAttribute("aGoals", (task.aGoals ?? []).join("\nSEP"));
   return element;
 }
 
@@ -219,6 +240,8 @@ formE.addEventListener("submit", async (event) => {
   const title = form.get("title") as string;
   const due = form.get("due") as string;
   const desc = form.get("desc") as string;
+  // [CHANGED] getAll so every checked goal is collected (get only returns the first).
+  const goals = form.getAll("goals").map(String);
 
   const task: Task = {
     title: title,
@@ -227,20 +250,20 @@ formE.addEventListener("submit", async (event) => {
     id: crypto.randomUUID(),
     taskOrder: tasks.length + 1,
     timeSpent: 0,
+    aGoals: goals,
   };
   try {
     await newTask(task);
     console.log(task);
 
     // TOOD: Is this better than just tasks.push?
-    // tasks = await getTasks();
+    tasks = await getTasks();
 
     console.log("task added");
   } catch (error) {
     console.log(`error: ${error}`);
   }
 
-  tasks.push(task);
   renderTasks(tasks);
   addTaskDialog.close();
   formE.reset();
