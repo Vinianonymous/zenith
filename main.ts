@@ -57,6 +57,8 @@ let cycles: number = 0;
 
 document.addEventListener("cycle", () => {
   console.log("Cycle Occurred");
+  localStorage.setItem("globalTime", String(globalSBackend.secondsElapsed));
+
   if (settings.alarmSoundEnabled) {
     console.log(settings.alarmSoundEnabled);
     const audio = new Audio(settings.alarmSound);

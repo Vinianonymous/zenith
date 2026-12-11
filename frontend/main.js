@@ -53,6 +53,7 @@ ack.addEventListener("click", () => {
 let cycles = 0;
 document.addEventListener("cycle", () => {
     console.log("Cycle Occurred");
+    localStorage.setItem("globalTime", String(globalSBackend.secondsElapsed));
     if (settings.alarmSoundEnabled) {
         console.log(settings.alarmSoundEnabled);
         const audio = new Audio(settings.alarmSound);
@@ -205,6 +206,8 @@ formE.addEventListener("submit", async (event) => {
     try {
         await newTask(task);
         console.log(task);
+        // TOOD: Is this better than just tasks.push?
+        // tasks = await getTasks();
         console.log("task added");
     }
     catch (error) {

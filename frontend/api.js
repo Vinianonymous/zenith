@@ -15,7 +15,13 @@ export async function newTask(task) {
         },
         body: JSON.stringify(task),
     });
-    return await response.json();
+    if (!response.ok) {
+        const message = response.text();
+        throw new Error(`Could not add task: ${response.status} ${message}`);
+    }
+    else {
+        return await response.json();
+    }
 }
 export async function deleteTask(taskID) {
     const response = await fetch(apiURL + "tasks", {
@@ -25,7 +31,13 @@ export async function deleteTask(taskID) {
         },
         body: JSON.stringify({ taskID }),
     });
-    return await response.json();
+    if (!response.ok) {
+        const message = response.text();
+        throw new Error(`Could not delete task: ${response.status} ${message}`);
+    }
+    else {
+        return await response.json();
+    }
 }
 export async function updateTask(task) {
     const response = await fetch(apiURL + "tasks", {
@@ -35,7 +47,13 @@ export async function updateTask(task) {
         },
         body: JSON.stringify(task),
     });
-    return await response.json();
+    if (!response.ok) {
+        const message = response.text();
+        throw new Error(`Could not edit task:  ${response.status} ${message}`);
+    }
+    else {
+        return await response.json();
+    }
 }
 export async function reorder(taskIds) {
     const response = await fetch(apiURL + "tasks/reorder/", {
