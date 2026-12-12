@@ -11,6 +11,12 @@ const start = document.getElementById("start-gS");
 const globalStopwatchLabel = document.getElementById("stopwatch");
 globalSBackend.render(globalStopwatchLabel);
 start.addEventListener("click", () => {
+    if (!globalSBackend.isCounting) {
+        start.textContent = "Stop Stopwatch";
+    }
+    else {
+        start.textContent = "Start Stopwatch";
+    }
     globalSBackend.toggle(globalStopwatchLabel);
 });
 const cycleDialog = document.getElementById("cycle-dialog");
