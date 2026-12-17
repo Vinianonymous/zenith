@@ -7,6 +7,7 @@ export class Settings {
     intercycleMessages = ["Pray", "Stretch", "Toggle Standing/Sitting work"];
     alarmSound = "";
     alarmSoundEnabled = true;
+    tickingEnabled = false;
 }
 const storageKey = "settings";
 // Restore saved settings, falling back to defaults for missing or invalid values.
@@ -37,6 +38,8 @@ export function loadSettings() {
         }
         if (typeof parsed.alarmSoundEnabled === "boolean")
             settings.alarmSoundEnabled = parsed.alarmSoundEnabled;
+        if (typeof parsed.tickingEnabled === "boolean")
+            settings.tickingEnabled = parsed.tickingEnabled;
         return settings;
     }
     catch {

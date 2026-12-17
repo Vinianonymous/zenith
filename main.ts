@@ -1,4 +1,3 @@
-
 // SETTINGS HANDLING
 import { Settings, loadSettings } from "./settings.js";
 
@@ -10,15 +9,16 @@ const globalSBackend = new Stopwatch();
 globalSBackend.secondsElapsed = Number(localStorage.getItem("globalTime")) || 0;
 globalSBackend.cycleEnabled = settings.cycleEnabled;
 globalSBackend.cyclePeriod = settings.cyclePeriod;
+globalSBackend.tickingEnabled = settings.tickingEnabled;
 const start = document.getElementById("start-gS") as HTMLButtonElement;
 const globalStopwatchLabel = document.getElementById("stopwatch") as HTMLDivElement;
 globalSBackend.render(globalStopwatchLabel);
 start.addEventListener("click", () => {
-	if (!globalSBackend.isCounting) {
-		start.textContent = "Stop Stopwatch";
-	} else {
-		start.textContent = "Start Stopwatch";
-	}
+  if (!globalSBackend.isCounting) {
+    start.textContent = "Stop Stopwatch";
+  } else {
+    start.textContent = "Start Stopwatch";
+  }
   globalSBackend.toggle(globalStopwatchLabel);
 });
 const cycleDialog = document.getElementById("cycle-dialog") as HTMLDialogElement;
@@ -71,7 +71,8 @@ document.addEventListener("cycle", () => {
 
   if (settings.alarmSoundEnabled) {
     console.log(settings.alarmSoundEnabled);
-    const audio = new Audio(settings.alarmSound);
+    // TODO: DUD, maybe swap the text option for a detected checkbox
+    const audio = new Audio("../media/alarm.mp3");
     audio.load();
     audio.play();
   }

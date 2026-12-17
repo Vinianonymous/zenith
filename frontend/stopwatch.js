@@ -3,7 +3,9 @@ export class Stopwatch {
     isCounting = false;
     cyclePeriod = 15;
     cycleEnabled = false;
+    tickingEnabled = false;
     id = 0;
+    audio = new Audio("media/tick.mp3?v=2");
     cycleEvent = new CustomEvent("cycle", {
         detail: {},
         composed: true,
@@ -21,6 +23,11 @@ export class Stopwatch {
             this.id = setInterval(() => {
                 this.secondsElapsed++;
                 this.render(label);
+                // TODO: Play sound
+                if (this.tickingEnabled) {
+                    this.audio.currentTime = 0;
+                    this.audio.play();
+                }
                 if (this.secondsElapsed % (this.cyclePeriod * 60) == 0 && this.cycleEnabled) {
                     document.dispatchEvent(this.cycleEvent);
                 }

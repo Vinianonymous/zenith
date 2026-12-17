@@ -6,6 +6,7 @@ const intercyclePeriodInput = document.getElementById("intercycle-period");
 const alarmEnabled = document.getElementById("alarm-enabled");
 const alarmSoundInput = document.getElementById("alarm-sound");
 const intercycleMessagesInput = document.getElementById("intercycle-messages");
+const tickingEnabled = document.getElementById("ticking-enabled");
 // Populate the form from the current settings.
 function showSettings(settings) {
     cycleEnabledInput.checked = settings.cycleEnabled;
@@ -13,6 +14,7 @@ function showSettings(settings) {
     intercyclePeriodInput.value = String(settings.intercyclePeriod);
     alarmSoundInput.value = settings.alarmSound;
     alarmEnabled.checked = settings.alarmSoundEnabled;
+    tickingEnabled.checked = settings.tickingEnabled;
     intercycleMessagesInput.value = settings.intercycleMessages.join("\n");
 }
 // Show saved values as soon as the settings page loads.
@@ -43,6 +45,7 @@ form.addEventListener("submit", (event) => {
         .split("\n")
         .filter((m) => m.trim() !== "");
     settings.alarmSoundEnabled = alarmEnabled.checked;
+    settings.tickingEnabled = tickingEnabled.checked;
     // Persist all four fields and reflect the stored values in the form.
     localStorage.setItem("settings", JSON.stringify(settings));
     showSettings(loadSettings());

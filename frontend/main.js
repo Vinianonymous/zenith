@@ -7,6 +7,7 @@ const globalSBackend = new Stopwatch();
 globalSBackend.secondsElapsed = Number(localStorage.getItem("globalTime")) || 0;
 globalSBackend.cycleEnabled = settings.cycleEnabled;
 globalSBackend.cyclePeriod = settings.cyclePeriod;
+globalSBackend.tickingEnabled = settings.tickingEnabled;
 const start = document.getElementById("start-gS");
 const globalStopwatchLabel = document.getElementById("stopwatch");
 globalSBackend.render(globalStopwatchLabel);
@@ -66,7 +67,8 @@ document.addEventListener("cycle", () => {
     localStorage.setItem("globalTime", String(globalSBackend.secondsElapsed));
     if (settings.alarmSoundEnabled) {
         console.log(settings.alarmSoundEnabled);
-        const audio = new Audio(settings.alarmSound);
+        // TODO: DUD, maybe swap the text option for a detected checkbox
+        const audio = new Audio("../media/alarm.mp3");
         audio.load();
         audio.play();
     }
