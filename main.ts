@@ -71,7 +71,7 @@ document.addEventListener("cycle", () => {
 
   if (settings.alarmSoundEnabled) {
     console.log(settings.alarmSoundEnabled);
-    // TODO: DUD, maybe swap the text option for a detected checkbox
+    // TODO: DUD
     const audio = new Audio("../media/alarm.mp3");
     audio.load();
     audio.play();
@@ -293,13 +293,4 @@ document.addEventListener("task-edit", async (event: Event) => {
   } catch (error) {
     console.error(error);
   }
-});
-
-document.addEventListener("task-exec", (event: Event) => {
-  const taskId = (event as CustomEvent).detail.taskId;
-  const shadow = document.getElementById(taskId)?.shadowRoot;
-  const dialog = shadow?.getElementById("exec-diag") as HTMLDialogElement;
-  const finish = shadow?.getElementById("exec-finish") as HTMLButtonElement;
-  const cancel = shadow?.getElementById("exec-cancel") as HTMLButtonElement;
-  if (dialog && finish && cancel && !dialog.open) dialog.showModal();
 });
