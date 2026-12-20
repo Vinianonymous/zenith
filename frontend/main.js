@@ -160,6 +160,17 @@ taskList.addEventListener("drop", async (event) => {
 taskList.addEventListener("dragend", () => {
     taskDragged = null;
 });
+// POPULATE TASK EXECUTION selection uwuwwuwuwu
+const task_exec_sel = document.getElementById("tasks-sel");
+function render_task_sel(tasks) {
+    task_exec_sel.replaceChildren();
+    const option = new Option("None", "0");
+    task_exec_sel.appendChild(option);
+    tasks.forEach((task) => {
+        const option = new Option(task.title, task.id);
+        task_exec_sel.appendChild(option);
+    });
+}
 let tasks = [];
 async function refreshTasks() {
     try {
@@ -207,6 +218,7 @@ function renderTasks(tasks) {
         const ele = createTaskElement(task);
         taskList.appendChild(ele);
     });
+    render_task_sel(tasks);
 }
 addTaskBtn.addEventListener("click", () => {
     console.log("the event listener is working!");

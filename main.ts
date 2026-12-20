@@ -171,6 +171,18 @@ taskList.addEventListener("dragend", () => {
   taskDragged = null;
 });
 
+// POPULATE TASK EXECUTION selection uwuwwuwuwu
+const task_exec_sel = document.getElementById("tasks-sel") as HTMLSelectElement;
+function render_task_sel(tasks: Task[]) {
+  task_exec_sel.replaceChildren();
+  const option = new Option("None", "0");
+  task_exec_sel.appendChild(option);
+  tasks.forEach((task: Task) => {
+    const option = new Option(task.title, task.id);
+    task_exec_sel.appendChild(option);
+  });
+}
+
 let tasks: Task[] = [];
 async function refreshTasks() {
   try {
@@ -221,6 +233,7 @@ function renderTasks(tasks: Task[]) {
     const ele = createTaskElement(task) as HTMLElement;
     taskList.appendChild(ele);
   });
+  render_task_sel(tasks);
 }
 
 addTaskBtn.addEventListener("click", () => {
