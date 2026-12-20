@@ -285,3 +285,32 @@ document.addEventListener("task-edit", async (event) => {
         console.error(error);
     }
 });
+// TASK EXECUTION
+const exec_btn = document.getElementById("execute-task");
+let isExec = false;
+exec_btn.addEventListener("click", () => {
+    // Get value from selection
+    const taskID = task_exec_sel.value;
+    console.log(taskID);
+    if (taskID === "0") {
+        alert("Pick a task or run the stopwatch without pressing me!");
+    }
+    let start = 0;
+    let taskT = tasks.find((task) => task.id === task_exec_sel.value);
+    if (!taskT)
+        return;
+    if (!isExec) {
+        isExec = true;
+        exec_btn.textContent = "Stop executing";
+        start = globalSBackend.secondsElapsed;
+    }
+    else {
+        isExec = false;
+        exec_btn.textContent = "Execute";
+        //Load time into task timeSpent
+        taskT.timeSpent += globalSBackend.secondsElapsed - start;
+        updateTask(taskT);
+        // Reset option select
+        task_exec_sel.value = "0";
+    }
+});
