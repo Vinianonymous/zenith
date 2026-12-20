@@ -67,7 +67,7 @@ document.addEventListener("cycle", () => {
     localStorage.setItem("globalTime", String(globalSBackend.secondsElapsed));
     if (settings.alarmSoundEnabled) {
         console.log(settings.alarmSoundEnabled);
-        // TODO: DUD, maybe swap the text option for a detected checkbox
+        // TODO: DUD
         const audio = new Audio("../media/alarm.mp3");
         audio.load();
         audio.play();
@@ -160,6 +160,17 @@ taskList.addEventListener("drop", async (event) => {
 taskList.addEventListener("dragend", () => {
     taskDragged = null;
 });
+// POPULATE TASK EXECUTION selection uwuwwuwuwu
+const task_exec_sel = document.getElementById("tasks-sel");
+function render_task_sel(tasks) {
+    task_exec_sel.replaceChildren();
+    const option = new Option("None", "0");
+    task_exec_sel.appendChild(option);
+    tasks.forEach((task) => {
+        const option = new Option(task.title, task.id);
+        task_exec_sel.appendChild(option);
+    });
+}
 let tasks = [];
 async function refreshTasks() {
     try {
@@ -207,6 +218,7 @@ function renderTasks(tasks) {
         const ele = createTaskElement(task);
         taskList.appendChild(ele);
     });
+    render_task_sel(tasks);
 }
 addTaskBtn.addEventListener("click", () => {
     console.log("the event listener is working!");
@@ -273,12 +285,32 @@ document.addEventListener("task-edit", async (event) => {
         console.error(error);
     }
 });
-document.addEventListener("task-exec", (event) => {
-    const taskId = event.detail.taskId;
-    const shadow = document.getElementById(taskId)?.shadowRoot;
-    const dialog = shadow?.getElementById("exec-diag");
-    const finish = shadow?.getElementById("exec-finish");
-    const cancel = shadow?.getElementById("exec-cancel");
-    if (dialog && finish && cancel && !dialog.open)
-        dialog.showModal();
+// TASK EXECUTION
+const exec_btn = document.getElementById("execute-task");
+let isExec = false;
+exec_btn.addEventListener("click", () => {
+    // Get value from selection
+    const taskID = task_exec_sel.value;
+    console.log(taskID);
+    if (taskID === "0") {
+        alert("Pick a task or run the stopwatch without pressing me!");
+    }
+    let start = 0;
+    let taskT = tasks.find((task) => task.id === task_exec_sel.value);
+    if (!taskT)
+        return;
+    if (!isExec) {
+        isExec = true;
+        exec_btn.textContent = "Stop executing";
+        start = globalSBackend.secondsElapsed;
+    }
+    else {
+        isExec = false;
+        exec_btn.textContent = "Execute";
+        //Load time into task timeSpent
+        taskT.timeSpent += globalSBackend.secondsElapsed - start;
+        updateTask(taskT);
+        // Reset option select
+        task_exec_sel.value = "0";
+    }
 });

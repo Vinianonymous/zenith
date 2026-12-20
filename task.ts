@@ -17,6 +17,7 @@ class TaskElement extends HTMLElement {
     let timeSpent = Number(this.getAttribute("timeSpent")) || 0;
     const id = (this.getAttribute("id") as string) || "DANGER: NO ID";
     let order = Number(this.getAttribute("taskOrder")) || 1;
+    console.log(title, desc, due, timeSpent, id, order);
     // [CHANGED] Guard against a missing attribute so rendering doesn't throw.
     const associatedGoals = (this.getAttribute("aGoals") || "").split("\nSEP").filter(Boolean);
 
@@ -39,7 +40,7 @@ class TaskElement extends HTMLElement {
             <p id="taskID"></p>
             <br>
             <button id="save-changes-btn" type="submit">Save</button>
-            <button id="cancel-changes-btn" type="button">Cancel</button>
+            <button id="cancel-btn" type="button">Cancel</button>
           </form>
       </dialog>
    
@@ -48,47 +49,12 @@ class TaskElement extends HTMLElement {
         <div id="order">${order}</div>
         <div>${title}</div>
         <div id="exec-stopwatch" hidden=true>00:00:00</div>
-        <button id="task-exec">Execute Task</button>
         <button id="task-edit-button">More Info</button>
         <button id="delete-button">Delete</button>
       </div>
     `;
 
     // Task execution
-    const execButton = this.shadow.getElementById("task-exec") as HTMLButtonElement;
-    const stopwatchL = this.shadow.getElementById("exec-stopwatch") as HTMLDivElement;
-    const stopwatch = new Stopwatch();
-    stopwatch.secondsElapsed = timeSpent;
-    stopwatch.render(stopwatchL);
-
-    execButton.addEventListener("click", () => {
-      if (stopwatch.isCounting) {
-        stopwatch.toggle(stopwatchL);
-        deleteButton.textContent = "Delete";
-        stopwatch.isCounting = false;
-        execButton.textContent = "Execute Task";
-        stopwatchL.hidden = true;
-        const saveTime: Task = {
-          title: title,
-          desc: desc,
-          timeSpent: timeSpent,
-          due: due,
-          id: id,
-          taskOrder: order,
-          // [ADDED] Backend requires aGoals, so preserve the task's goals.
-          aGoals: associatedGoals,
-        };
-        updateTask(saveTime);
-      } else {
-        execButton.textContent = "Stop Execution";
-        stopwatch.toggle(stopwatchL);
-        timeSpent = stopwatch.secondsElapsed;
-        stopwatchL.hidden = false;
-
-        deleteButton.textContent = "Finish";
-        document.dispatchEvent(new CustomEvent("task-exec-init"));
-      }
-    });
 
     // get elements
     const titleE = this.shadow.getElementById("title") as HTMLInputElement;
@@ -125,23 +91,9 @@ class TaskElement extends HTMLElement {
       editDialog.showModal();
     });
 
-    const taskExec = this.shadow.getElementById("task-exec") as HTMLButtonElement;
-    taskExec.addEventListener("click", () => {
-      console.log("Execution Triggered!>:)");
-      const execEvent = new CustomEvent("task-exec", {
-        detail: {
-          taskId: id,
-        },
-        bubbles: true,
-        composed: true,
-      });
-      document.dispatchEvent(execEvent);
-    });
-
-    const cancelButton = this.shadow.getElementById("cancel-changes-btn") as HTMLButtonElement;
+    const cancelButton = this.shadow.getElementById("cancel-btn") as HTMLButtonElement;
     cancelButton.addEventListener("click", () => {
       editDialog.close();
-      form.reset();
     });
 
     form.addEventListener("submit", async (event) => {
