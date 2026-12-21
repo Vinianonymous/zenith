@@ -1,6 +1,7 @@
 // SETTINGS HANDLING
 import { loadSettings } from "./settings.js";
 const settings = loadSettings();
+// TODO: Implement IC prompt expiration so it doesn't hang stopwatch counting
 import { Stopwatch, Timer } from "./stopwatch.js";
 // From 1000 lines in the other version to just this... I'm happy to rewrite zenith myself.stopwatch") as HTMLDivElement);
 const globalSBackend = new Stopwatch();
@@ -288,6 +289,7 @@ document.addEventListener("task-edit", async (event) => {
 // TASK EXECUTION
 const exec_btn = document.getElementById("execute-task");
 let isExec = false;
+let startTime = 0;
 exec_btn.addEventListener("click", () => {
     // Get value from selection
     const taskID = task_exec_sel.value;
@@ -295,20 +297,21 @@ exec_btn.addEventListener("click", () => {
     if (taskID === "0") {
         alert("Pick a task or run the stopwatch without pressing me!");
     }
-    let start = 0;
     let taskT = tasks.find((task) => task.id === task_exec_sel.value);
     if (!taskT)
         return;
     if (!isExec) {
+        startTime = Date.now();
         isExec = true;
         exec_btn.textContent = "Stop executing";
-        start = globalSBackend.secondsElapsed;
     }
     else {
         isExec = false;
         exec_btn.textContent = "Execute";
         //Load time into task timeSpent
-        taskT.timeSpent += globalSBackend.secondsElapsed - start;
+        console.log(taskT.timeSpent);
+        taskT.timeSpent += Math.round((Date.now() - startTime) / 1000);
+        console.log(taskT.timeSpent, globalSBackend.secondsElapsed, start);
         updateTask(taskT);
         // Reset option select
         task_exec_sel.value = "0";
