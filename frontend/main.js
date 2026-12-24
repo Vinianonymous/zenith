@@ -9,10 +9,8 @@ globalSBackend.secondsElapsed = Number(localStorage.getItem("globalTime")) || 0;
 globalSBackend.cycleEnabled = settings.cycleEnabled;
 globalSBackend.cyclePeriod = settings.cyclePeriod;
 globalSBackend.tickingEnabled = settings.tickingEnabled;
-const start = document.getElementById("start-gS");
-const globalStopwatchLabel = document.getElementById("stopwatch");
-globalSBackend.render(globalStopwatchLabel);
-start.addEventListener("click", () => {
+// TODO: Define a helper to toggle stopwatch
+function toggleGStopwatch() {
     if (!globalSBackend.isCounting) {
         start.textContent = "Stop Stopwatch";
     }
@@ -20,6 +18,12 @@ start.addEventListener("click", () => {
         start.textContent = "Start Stopwatch";
     }
     globalSBackend.toggle(globalStopwatchLabel);
+}
+const start = document.getElementById("start-gS");
+const globalStopwatchLabel = document.getElementById("stopwatch");
+globalSBackend.render(globalStopwatchLabel);
+start.addEventListener("click", () => {
+    toggleGStopwatch();
 });
 const cycleDialog = document.getElementById("cycle-dialog");
 const enterIC = document.getElementById("ic-btn");
@@ -161,7 +165,7 @@ taskList.addEventListener("drop", async (event) => {
 taskList.addEventListener("dragend", () => {
     taskDragged = null;
 });
-// POPULATE TASK EXECUTION selection uwuwwuwuwu
+// POPULATE TASK EXECUTION selection
 const task_exec_sel = document.getElementById("tasks-sel");
 function render_task_sel(tasks) {
     task_exec_sel.replaceChildren();
@@ -304,6 +308,7 @@ exec_btn.addEventListener("click", () => {
         startTime = Date.now();
         isExec = true;
         exec_btn.textContent = "Stop executing";
+        toggleGStopwatch();
     }
     else {
         isExec = false;
@@ -315,5 +320,6 @@ exec_btn.addEventListener("click", () => {
         updateTask(taskT);
         // Reset option select
         task_exec_sel.value = "0";
+        toggleGStopwatch();
     }
 });
