@@ -3,13 +3,28 @@ import { loadSettings } from "./settings.js";
 const settings = loadSettings();
 // TODO: Implement IC prompt expiration so it doesn't hang stopwatch counting
 import { Stopwatch, Timer } from "./stopwatch.js";
+import { sendLog } from "./api.js";
 // From 1000 lines in the other version to just this... I'm happy to rewrite zenith myself.stopwatch") as HTMLDivElement);
 const globalSBackend = new Stopwatch();
 globalSBackend.secondsElapsed = Number(localStorage.getItem("globalTime")) || 0;
 globalSBackend.cycleEnabled = settings.cycleEnabled;
 globalSBackend.cyclePeriod = settings.cyclePeriod;
 globalSBackend.tickingEnabled = settings.tickingEnabled;
-// TODO: Define a helper to toggle stopwatch
+const reportInput = document.getElementById('report-input');
+function reportLog() {
+    const text = reportInput.value;
+    const log = {
+        id: crypto.randomUUID(),
+        report: text
+    };
+    try {
+        sendLog(log);
+    }
+    catch (error) {
+        console.error(`Failed to report log.`);
+    }
+    reportInput.value = "";
+}
 function toggleGStopwatch() {
     if (!globalSBackend.isCounting) {
         start.textContent = "Stop Stopwatch";
@@ -33,6 +48,7 @@ const timer = new Timer();
 timer.secondsRemaining = settings.intercyclePeriod * 60;
 const timerL = document.getElementById("ic-timer");
 enterIC.addEventListener("click", () => {
+    reportLog();
     timerL.hidden = false;
     ack.textContent = "exit IC";
     if (globalSBackend.isCounting)
@@ -51,6 +67,7 @@ enterIC.addEventListener("click", () => {
 const messageE = document.getElementById("cycle-message");
 const ack = document.getElementById("ack-btn");
 ack.addEventListener("click", () => {
+    reportLog();
     cycleDialog.close();
     timerL.hidden = true;
     if (timer.isCounting)

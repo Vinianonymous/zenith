@@ -45,12 +45,23 @@ def createGoalsTable():
                 name TEXT NOT NULL
             )
         """)
+
+def createICLogsTable():
+    with conn:
+        cursor = conn.cursor()
+        cursor.execute(""" 
+            CREATE TABLE IF NOT EXISTS ICLogs (
+                id TEXT PRIMARY KEY NOT NULL,
+                report TEXT NOT NULL
+            )
+        """)
     
 
 
 createTaskTable()
 createGoalsTable()
 createTGLTable()
+createICLogsTable()
 
 app = FastAPI()
 frontend_dir = Path(__file__).resolve().parent.parent / "frontend"
@@ -221,6 +232,17 @@ def hey():
     print(
         "I am working okay! Don't care about the frontend tho so might have to watch out for that!"
     )
+
+
+class ICLog(BaseModel):
+    id:str
+    report:str
+
+@app.post("/log/IC")
+def logICPerformance(log:ICLog):
+    with conn:
+        cursor = conn.cursor();
+        cursor.execute("INSERT INTO ICLogs VALUES (?, ?)", (log.id, log.report,))
 
 
 app.mount("/", StaticFiles(directory=frontend_dir, html=True), name="frontend")

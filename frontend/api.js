@@ -78,3 +78,19 @@ export async function getGoals() {
         { id: "goal-3", name: "Exercise", aTasksIds: [] },
     ];
 }
+export async function sendLog(req) {
+    const response = await fetch(apiURL + "log/IC", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(req)
+    });
+    if (!response.ok) {
+        const message = await response.text();
+        throw new Error(`Could not report IC log: ${response.status} ${message}`);
+    }
+    else {
+        return await response.json();
+    }
+}
