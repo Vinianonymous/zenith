@@ -79,7 +79,7 @@ export async function getGoals() {
     ];
 }
 export async function sendLog(req) {
-    const response = await fetch(apiURL + "log/IC", {
+    const response = await fetch(apiURL + "log/ICtt", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
