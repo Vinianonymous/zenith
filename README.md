@@ -1,6 +1,11 @@
 # zenith
 An tailored Task Manager, meant to aid you in surpassing your self.
 
+## How to run:
+In project root, you must set up a venv with Fastapi and uvicorn installed (Pending: Add a requirements lock file with uv)
+Then cd into backend and run: `uvicorn main:app --reload`
+Zenith will be accessible through localhost:8000/
+
 ## Features
 ### Task Management: 
 Editable tasks which can be executed and timed accordingly (Using the selectbox for task execution. Currently time tracking uses Real, absolute time, but I have plans to make it relative to global stopwatch time delta)
