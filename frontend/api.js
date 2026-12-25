@@ -1,97 +1,96 @@
 const apiURL = "http://localhost:8000/";
 export async function getTasks() {
-  const response = await fetch(apiURL + "tasks");
-  if (!response.ok) {
-    const message = await response.text();
-    throw new Error(`Could not load tasks: ${response.status} ${message}`);
-  }
-  return await response.json();
+    const response = await fetch(apiURL + "tasks");
+    if (!response.ok) {
+        const message = await response.text();
+        throw new Error(`Could not load tasks: ${response.status} ${message}`);
+    }
+    return await response.json();
 }
 export async function newTask(task) {
-  const response = await fetch(apiURL + "tasks", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(task),
-  });
-  if (!response.ok) {
-    const message = response.text();
-    throw new Error(`Could not add task: ${response.status} ${message}`);
-  }
-  else {
-    return await response.json();
-  }
+    const response = await fetch(apiURL + "tasks", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(task),
+    });
+    if (!response.ok) {
+        const message = response.text();
+        throw new Error(`Could not add task: ${response.status} ${message}`);
+    }
+    else {
+        return await response.json();
+    }
 }
 export async function deleteTask(taskID) {
-  const response = await fetch(apiURL + "tasks", {
-    method: "DELETE",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ taskID }),
-  });
-  if (!response.ok) {
-    const message = response.text();
-    throw new Error(`Could not delete task: ${response.status} ${message}`);
-  }
-  else {
-    return await response.json();
-  }
+    const response = await fetch(apiURL + "tasks", {
+        method: "DELETE",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ taskID }),
+    });
+    if (!response.ok) {
+        const message = response.text();
+        throw new Error(`Could not delete task: ${response.status} ${message}`);
+    }
+    else {
+        return await response.json();
+    }
 }
 export async function updateTask(task) {
-  const response = await fetch(apiURL + "tasks", {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(task),
-  });
-  if (!response.ok) {
-    const message = response.text();
-    throw new Error(`Could not edit task:  ${response.status} ${message}`);
-  }
-  else {
-    return await response.json();
-  }
+    const response = await fetch(apiURL + "tasks", {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(task),
+    });
+    if (!response.ok) {
+        const message = response.text();
+        throw new Error(`Could not edit task:  ${response.status} ${message}`);
+    }
+    else {
+        return await response.json();
+    }
 }
 export async function reorder(taskIds) {
-  const response = await fetch(apiURL + "tasks/reorder/", {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ taskIds }),
-  });
-  if (response.ok) {
-    return await response.json();
-  }
-  else {
-    const message = await response.text();
-    throw new Error(`Could not reorder: ${response.status} ${message}`);
-  }
+    const response = await fetch(apiURL + "tasks/reorder/", {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ taskIds }),
+    });
+    if (response.ok) {
+        return await response.json();
+    }
+    else {
+        const message = await response.text();
+        throw new Error(`Could not reorder: ${response.status} ${message}`);
+    }
 }
 export async function getGoals() {
-  return [
-    { id: "goal-1", name: "Learn TypeScript", aTasksIds: [] },
-    { id: "goal-2", name: "Ship Zenith", aTasksIds: [] },
-    { id: "goal-3", name: "Exercise", aTasksIds: [] },
-  ];
+    return [
+        { id: "goal-1", name: "Learn TypeScript", aTasksIds: [] },
+        { id: "goal-2", name: "Ship Zenith", aTasksIds: [] },
+        { id: "goal-3", name: "Exercise", aTasksIds: [] },
+    ];
 }
 export async function sendLog(req) {
-  const response = await fetch(apiURL + "log/IC", {
-
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(req)
-  });
-  if (!response.ok) {
-    const message = await response.text();
-    throw new Error(`Could not report IC log: ${response.status} ${message}`);
-  }
-  else {
-    return await response.json();
-  }
+    const response = await fetch(apiURL + "log/IC", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(req)
+    });
+    if (!response.ok) {
+        const message = await response.text();
+        throw new Error(`Could not report IC log: ${response.status} ${message}`);
+    }
+    else {
+        return await response.json();
+    }
 }
