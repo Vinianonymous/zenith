@@ -13,40 +13,41 @@ class TaskElement extends HTMLElement {
         const id = this.getAttribute("id") || "DANGER: NO ID";
         let order = Number(this.getAttribute("taskOrder")) || 1;
         console.log(title, desc, due, timeSpent, id, order);
-        // [CHANGED] Guard against a missing attribute so rendering doesn't throw.
-        const associatedGoals = (this.getAttribute("aGoals") || "").split("\nSEP").filter(Boolean);
-        // Render Data From attributes;
+        // Guard against a missing attribute so rendering doesn't throw.
+        const associatedGoals = (this.getAttribute("aGoals") || "")
+            .split("\nSEP")
+            .filter(Boolean);
+        // Render Data From attributes
         const dueDate = new Date(due).toISOString().split("T")[0];
         this.shadow.innerHTML = `
-      <link rel="stylesheet" href="css/style.css" />
-      <dialog id="task-dialog">
-          <form id="edit-form"> 
-            <label>Title: </label>
-            <input type="text" id="title" name="title"/>
-            <br>
-            <label>Description: </label>
-            <textarea id="desc" name="desc"></textarea>
-            <br>
-            <label>Due: </label>
-            <input type="date" id="due" name="due"/>
-            <br>
-            <label id="timeSpent">Time Spent on Task: 0</label>
-            <p id="taskID"></p>
-            <br>
-            <button id="save-changes-btn" type="submit">Save</button>
-            <button id="cancel-btn" type="button">Cancel</button>
-          </form>
-      </dialog>
-   
-      <div id="task-card" draggable="true">
-       <span id="drag-handle" aria-label="Reorder task">⠿</span>
-        <div id="order">${order}</div>
-        <div>${title}</div>
-        <div id="exec-stopwatch" hidden=true>00:00:00</div>
-        <button id="task-edit-button">More Info</button>
-        <button id="delete-button">Delete</button>
-      </div>
-    `;
+            <link rel="stylesheet" href="css/style.css" />
+            <dialog id="task-dialog">
+                <form id="edit-form">
+                    <label>Title: </label>
+                    <input type="text" id="title" name="title"/>
+                    <br>
+                    <label>Description: </label>
+                    <textarea id="desc" name="desc"></textarea>
+                    <br>
+                    <label>Due: </label>
+                    <input type="date" id="due" name="due"/>
+                    <br>
+                    <label id="timeSpent">Time Spent on Task: 0</label>
+                    <p id="taskID"></p>
+                    <br>
+                    <button id="save-changes-btn" type="submit">Save</button>
+                    <button id="cancel-btn" type="button">Cancel</button>
+                </form>
+            </dialog>
+            <div id="task-card" draggable="true">
+                <span id="drag-handle" aria-label="Reorder task">⠿</span>
+                <div id="order">${order}</div>
+                <div>${title}</div>
+                <div id="exec-stopwatch" hidden=true>00:00:00</div>
+                <button id="task-edit-button">More Info</button>
+                <button id="delete-button">Delete</button>
+            </div>
+        `;
         // Task execution
         // get elements
         const titleE = this.shadow.getElementById("title");
@@ -93,7 +94,7 @@ class TaskElement extends HTMLElement {
                 due: formD.get("due"),
                 timeSpent: timeSpent,
                 taskOrder: order,
-                // [ADDED] Backend requires aGoals, so preserve the task's goals.
+                // Backend requires aGoals, so preserve the task's goals.
                 aGoals: associatedGoals,
             };
             const editEvent = new CustomEvent("task-edit", {

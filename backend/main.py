@@ -11,6 +11,7 @@ conn = sqlite3.connect(DB_PATH, check_same_thread=False)
 conn.row_factory = sqlite3.Row
 conn.execute("PRAGMA foreign_keys = ON")
 
+
 def createTaskTable():
     with conn:
         cursor = conn.cursor()
@@ -23,6 +24,7 @@ def createTaskTable():
                 timeSpent INTEGER NOT NULL,
                 taskOrder INTEGER NOT NULL
             )""")
+
 
 def createTGLTable():
     with conn:
@@ -42,9 +44,11 @@ def createGoalsTable():
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS goalList (
                 id TEXT PRIMARY KEY NOT NULL,
-                name TEXT NOT NULL
+                name TEXT NOT NULL,
+                timestamp TEXT NOT NULL
             )
         """)
+
 
 def createICLogsTable():
     with conn:
@@ -52,10 +56,10 @@ def createICLogsTable():
         cursor.execute(""" 
             CREATE TABLE IF NOT EXISTS ICLogs (
                 id TEXT PRIMARY KEY NOT NULL,
-                report TEXT NOT NULL
+                report TEXT NOT NULL,
+                timestamp TEXT NOT NULL
             )
         """)
-    
 
 
 createTaskTable()
@@ -94,11 +98,15 @@ def getTasks():
         with conn:
             cursor = conn.cursor()
             # Task table doesn't care about goals, we just sneakly load them normaly very cool
-            cursor.execute("SELECT id, title, desc, due, timeSpent, taskOrder FROM taskList ORDER BY taskOrder ASC")
+            cursor.execute(
+                "SELECT id, title, desc, due, timeSpent, taskOrder FROM taskList ORDER BY taskOrder ASC"
+            )
             tasks = [dict(row) for row in cursor.fetchall()]
             for task in tasks:
                 # Now for each task, ask: What goals have this task's id in it?
-                cursor.execute("SELECT goalId FROM taskGoals WHERE taskId = ?", (task["id"],))
+                cursor.execute(
+                    "SELECT goalId FROM taskGoals WHERE taskId = ?", (task["id"],)
+                )
                 # And BOOM, the table didn't care, but now our task model has associated goals!
                 task["aGoals"] = [row["goalId"] for row in cursor.fetchall()]
             return tasks
@@ -126,10 +134,13 @@ def newTask(task: Task):
             ),
         )
         # Load task into goals
-        cursor.executemany("""
+        cursor.executemany(
+            """
             INSERT OR IGNORE INTO taskGoals (taskId, goalId) VALUES (?, ?)
-        """, [(task.id, goalId) for goalId in task.aGoals])
-    
+        """,
+            [(task.id, goalId) for goalId in task.aGoals],
+        )
+
     return task
 
 
@@ -235,14 +246,32 @@ def hey():
 
 
 class ICLog(BaseModel):
-    id:str
-    report:str
+    id: str
+    report: str
+    timestamp:str
+
 
 @app.post("/log/IC")
-def logICPerformance(log:ICLog):
+def logICPerformance(log: ICLog):
     with conn:
-        cursor = conn.cursor();
-        cursor.execute("INSERT INTO ICLogs VALUES (?, ?)", (log.id, log.report,))
+        cursor = conn.cursor()
+        cursor.execute(
+            "INSERT INTO ICLogs VALUES (?, ?, ?)",
+            (
+                log.id,
+                log.report,
+                log.timestamp
+            ),
+        )
+
+
+@app.get("/log/IC")
+def getICLogs():
+    with conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM ICLogs")
+        data = cursor.fetchall()
+        return data
 
 
 app.mount("/", StaticFiles(directory=frontend_dir, html=True), name="frontend")

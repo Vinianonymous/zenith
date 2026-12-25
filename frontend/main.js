@@ -1,7 +1,6 @@
 // SETTINGS HANDLING
 import { loadSettings } from "./settings.js";
 const settings = loadSettings();
-// TODO: Implement IC prompt expiration so it doesn't hang stopwatch counting
 import { Stopwatch, Timer } from "./stopwatch.js";
 import { sendLog } from "./api.js";
 // From 1000 lines in the other version to just this... I'm happy to rewrite zenith myself.stopwatch") as HTMLDivElement);
@@ -13,9 +12,11 @@ globalSBackend.tickingEnabled = settings.tickingEnabled;
 const reportInput = document.getElementById('report-input');
 function reportLog() {
     const text = reportInput.value;
+    const date = new Date();
     const log = {
         id: crypto.randomUUID(),
-        report: text
+        report: text,
+        timestamp: date.toISOString()
     };
     try {
         sendLog(log);
