@@ -1,12 +1,15 @@
-from os import error
+"""FastAPI backend for the Zenith task and goal tracker."""
 
-from pydantic import BaseModel
+# pylint: disable=import-error
+
+import logging
+import sqlite3
 from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-import logging
-import sqlite3
+from pydantic import BaseModel
 
 DB_PATH = Path(__file__).resolve().parent / "tasks.db"
 conn = sqlite3.connect(DB_PATH, check_same_thread=False)
@@ -14,7 +17,8 @@ conn.row_factory = sqlite3.Row
 conn.execute("PRAGMA foreign_keys = ON")
 
 
-def createTaskTable():
+def create_task_table():
+    """Create the task list table if it does not exist."""
     with conn:
         cursor = conn.cursor()
         cursor.execute("""
@@ -28,7 +32,8 @@ def createTaskTable():
             )""")
 
 
-def createGoalsTable():
+def create_goals_table():
+    """Create the goal list table if it does not exist."""
     with conn:
         cursor = conn.cursor()
         cursor.execute("""
@@ -39,7 +44,8 @@ def createGoalsTable():
         """)
 
 
-def createTGLTable():
+def create_tgl_table():
+    """Create the task-goal link table if it does not exist."""
     with conn:
         cursor = conn.cursor()
         cursor.execute("""
@@ -52,10 +58,11 @@ def createTGLTable():
         )""")
 
 
-def createICLogsTable():
+def create_ic_logs_table():
+    """Create the IC logs table if it does not exist."""
     with conn:
         cursor = conn.cursor()
-        cursor.execute(""" 
+        cursor.execute("""
             CREATE TABLE IF NOT EXISTS ICLogs (
                 id TEXT PRIMARY KEY NOT NULL,
                 report TEXT NOT NULL,
@@ -64,10 +71,10 @@ def createICLogsTable():
         """)
 
 
-createTaskTable()
-createGoalsTable()
-createTGLTable()
-createICLogsTable()
+create_task_table()
+create_goals_table()
+create_tgl_table()
+create_ic_logs_table()
 
 app = FastAPI()
 frontend_dir = Path(__file__).resolve().parent.parent / "frontend"
@@ -82,6 +89,8 @@ app.add_middleware(
 
 
 class Task(BaseModel):
+    """A task stored in the task list."""
+
     title: str
     desc: str
     due: str
@@ -95,13 +104,15 @@ logger = logging.getLogger(__name__)
 
 
 @app.get("/tasks")
-def getTasks():
+def get_tasks():
+    """Return all tasks ordered by position, including their goal IDs."""
     try:
         with conn:
             cursor = conn.cursor()
             # Task table doesn't care about goals, we just sneakly load them normaly very cool
             cursor.execute(
-                "SELECT id, title, desc, due, timeSpent, taskOrder FROM taskList ORDER BY taskOrder ASC"
+                "SELECT id, title, desc, due, timeSpent, taskOrder "
+                "FROM taskList ORDER BY taskOrder ASC"
             )
             tasks = [dict(row) for row in cursor.fetchall()]
             for task in tasks:
@@ -121,11 +132,14 @@ def getTasks():
 
 
 @app.post("/tasks")
-def newTask(task: Task):
+def new_task(task: Task):
+    """Create or replace a task and its goal associations."""
     with conn:
         cursor = conn.cursor()
         cursor.execute(
-            "INSERT OR REPLACE INTO taskList (id, title, desc, due, timeSpent, taskOrder) VALUES (?, ?, ?, ?, ?,?)",
+            "INSERT OR REPLACE INTO taskList "
+            "(id, title, desc, due, timeSpent, taskOrder) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
             (
                 task.id,
                 task.title,
@@ -140,35 +154,38 @@ def newTask(task: Task):
             """
             INSERT OR IGNORE INTO taskGoals (taskId, goalId) VALUES (?, ?)
         """,
-            [(task.id, goalId) for goalId in task.aGoals],
+            [(task.id, goal_id) for goal_id in task.aGoals],
         )
 
     return task
 
 
-class deleteRequest(BaseModel):
+class DeleteRequest(BaseModel):
+    """Request body identifying the task to delete."""
+
     taskID: str
 
 
 @app.delete("/tasks")
-def deleteTask(delReq: deleteRequest):
+def delete_task(del_req: DeleteRequest):
+    """Delete a task and compact the remaining task order."""
     with conn:
         cursor = conn.cursor()
 
         cursor.execute(
             "SELECT taskOrder FROM taskList WHERE id = ?",
-            (delReq.taskID,),
+            (del_req.taskID,),
         )
         row = cursor.fetchone()
 
         if row is None:
             raise HTTPException(status_code=404, detail="Task not found")
 
-        deletedOrder = row["taskOrder"]
+        deleted_order = row["taskOrder"]
 
         cursor.execute(
             "DELETE FROM taskList WHERE id = ?",
-            (delReq.taskID,),
+            (del_req.taskID,),
         )
         cursor.execute(
             """
@@ -176,17 +193,18 @@ def deleteTask(delReq: deleteRequest):
             SET taskOrder = taskOrder - 1
             WHERE taskOrder > ?
             """,
-            (deletedOrder,),
+            (deleted_order,),
         )
 
         # Delete goal relationships
-        cursor.execute("DELETE FROM taskGoals WHERE taskId == ?", delReq.taskID)
+        cursor.execute("DELETE FROM taskGoals WHERE taskId == ?", del_req.taskID)
     return {"status": "ok"}
 
 
 @app.put("/tasks")
-def updateTask(NewTask: Task):
-    raw = NewTask.model_dump()
+def update_task(updated_task: Task):
+    """Update an existing task and replace its goal associations."""
+    raw = updated_task.model_dump()
     with conn:
         cursor = conn.cursor()
         cursor.execute(
@@ -202,35 +220,38 @@ def updateTask(NewTask: Task):
                 raw["id"],
             ),
         )
-        cursor.execute("DELETE FROM taskGoals WHERE taskId = ?", (NewTask.id,))
+        cursor.execute("DELETE FROM taskGoals WHERE taskId = ?", (updated_task.id,))
         cursor.executemany(
             "INSERT OR IGNORE INTO taskGoals (taskId, goalId) VALUES (?, ?)",
-            [(NewTask.id, goalId) for goalId in NewTask.aGoals],
+            [(updated_task.id, goal_id) for goal_id in updated_task.aGoals],
         )
-    return NewTask
+    return updated_task
 
 
-class reorderReq(BaseModel):
+class ReorderRequest(BaseModel):
+    """Request body containing the desired task order."""
+
     taskIds: list[str]
 
 
 @app.put("/tasks/reorder/")
-async def reorder(req: reorderReq):
-    requestedIds = req.taskIds
-    if len(requestedIds) != len(set(requestedIds)):
+async def reorder(req: ReorderRequest):
+    """Persist a new ordering for every task."""
+    requested_ids = req.taskIds
+    if len(requested_ids) != len(set(requested_ids)):
         raise HTTPException(status_code=400, detail="IDs cannot be duped")
     with conn:
         cursor = conn.cursor()
         cursor.execute("SELECT id FROM taskList")
         rows = cursor.fetchall()
-        existingIds = {row["id"] for row in rows}
-        if set(requestedIds) != existingIds:
+        existing_ids = {row["id"] for row in rows}
+        if set(requested_ids) != existing_ids:
             raise HTTPException(
                 status_code=400,
                 detail="Task IDs do not match the stored tasks",
             )
 
-        updates = [(index + 1, taskId) for index, taskId in enumerate(requestedIds)]
+        updates = [(index + 1, task_id) for index, task_id in enumerate(requested_ids)]
 
         cursor.executemany(
             """
@@ -240,24 +261,28 @@ async def reorder(req: reorderReq):
             """,
             updates,
         )
-    return {"status": "ok", "taskIds": requestedIds}
+    return {"status": "ok", "taskIds": requested_ids}
 
 
 @app.get("/health")
 def hey():
+    """Report that the backend is running."""
     print(
         "I am working okay! Don't care about the frontend tho so might have to watch out for that!"
     )
 
 
 class ICLog(BaseModel):
+    """A single IC performance log entry."""
+
     id: str
     report: str
     timestamp: str
 
 
 @app.post("/log/IC")
-def logICPerformance(log: ICLog):
+def log_ic_performance(log: ICLog):
+    """Store an IC performance log entry."""
     with conn:
         cursor = conn.cursor()
         cursor.execute(
@@ -267,7 +292,8 @@ def logICPerformance(log: ICLog):
 
 
 @app.get("/log/IC")
-def getICLogs():
+def get_ic_logs():
+    """Return every stored IC performance log entry."""
     with conn:
         cursor = conn.cursor()
         cursor.execute("SELECT * FROM ICLogs")
@@ -277,20 +303,22 @@ def getICLogs():
 
 # GOAL MANAGEMENT
 class Goal(BaseModel):
+    """A goal stored in the goal list."""
+
     name: str
     id: str
     aTasks: list[str]
 
 
 @app.get("/goals")
-def getGoals():
+def get_goals():
+    """Return all goals with their associated task IDs."""
     try:
         with conn:
             cursor = conn.cursor()
             cursor.execute("SELECT * FROM goalList")
             goals = [dict(row) for row in cursor.fetchall()]
             for goal in goals:
-
                 cursor.execute(
                     "SELECT taskId FROM taskGoals WHERE goalId = ?", (goal["id"],)
                 )
@@ -306,7 +334,8 @@ def getGoals():
 
 
 @app.post("/goals")
-def createGoal(req: Goal):
+def create_goal(req: Goal):
+    """Create a goal and its initial task associations."""
     try:
         with conn:
             cursor = conn.cursor()
@@ -316,12 +345,13 @@ def createGoal(req: Goal):
         logger.exception("Failed to insert goal")
         raise HTTPException(
             status_code=500,
-            detail="GOal could not be inserted",
+            detail="Goal could not be inserted",
         ) from error
 
 
 @app.put("/goals")
-def updateGoals(req: Goal):
+def update_goals(req: Goal):
+    """Update a goal's name and add any new task associations."""
     try:
         with conn:
             cursor = conn.cursor()
@@ -330,7 +360,7 @@ def updateGoals(req: Goal):
 
             cursor.executemany(
                 "INSERT OR IGNORE INTO taskGoals VALUES (?, ?)",
-                [(req.id, aTask) for aTask in req.aTasks],
+                [(req.id, a_task) for a_task in req.aTasks],
             )
     except sqlite3.DatabaseError as error:
         logger.exception("Failed to update a goal")
@@ -340,7 +370,8 @@ def updateGoals(req: Goal):
 
 
 @app.delete("/goals")
-def deleteGoal(req: str):
+def delete_goal(req: str):
+    """Delete a goal and its task associations."""
     try:
         with conn:
             cursor = conn.cursor()
@@ -348,7 +379,7 @@ def deleteGoal(req: str):
             # Now the other fun part, delete every task-goal that has goal id'ed
             cursor.execute("DELETE FROM taskGoals WHERE ? == goalId", req)
     except sqlite3.DatabaseError as error:
-        logger.exception("Failed  to delete Goal")
+        logger.exception("Failed to delete Goal")
         raise HTTPException(
             status_code=500, detail="Goal could not be deleted"
         ) from error
