@@ -323,7 +323,7 @@ exec_btn.addEventListener("click", () => {
     if (!taskT)
         return;
     if (!isExec) {
-        startTime = Date.now();
+        startTime = globalSBackend.secondsElapsed;
         isExec = true;
         exec_btn.textContent = "Stop executing";
         toggleGStopwatch();
@@ -333,8 +333,8 @@ exec_btn.addEventListener("click", () => {
         exec_btn.textContent = "Execute";
         //Load time into task timeSpent
         console.log(taskT.timeSpent);
-        taskT.timeSpent += Math.round((Date.now() - startTime) / 1000);
-        console.log(taskT.timeSpent, globalSBackend.secondsElapsed, start);
+        taskT.timeSpent += globalSBackend.secondsElapsed - startTime;
+        console.log(taskT.timeSpent, globalSBackend.secondsElapsed, startTime);
         updateTask(taskT);
         // Reset option select
         task_exec_sel.value = "0";
