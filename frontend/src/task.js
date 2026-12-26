@@ -41,14 +41,17 @@ class TaskElement extends HTMLElement {
             </dialog>
             <div id="task-card" draggable="true">
                 <span id="drag-handle" aria-label="Reorder task">⠿</span>
-                <div id="order">${order}</div>
-                <div>${title}</div>
+                <div id="order"></div>
+                <div id="titleI"></div>
                 <div id="exec-stopwatch" hidden=true>00:00:00</div>
                 <button id="task-edit-button">More Info</button>
                 <button id="delete-button">Delete</button>
             </div>
         `;
-        // Task execution
+        const titleLabel = this.shadow.getElementById('titleI');
+        const orderLabel = this.shadow.getElementById('order');
+        titleLabel.textContent = title;
+        orderLabel.textContent = String(order);
         // get elements
         const titleE = this.shadow.getElementById("title");
         const descE = this.shadow.getElementById("desc");
@@ -58,7 +61,7 @@ class TaskElement extends HTMLElement {
         titleE.value = title;
         descE.value = desc;
         dueE.value = dueDate;
-        idE.innerHTML = `ID: ${id}`;
+        idE.textContent = id;
         timeSpentE.innerHTML = `Time Spent On Task: ${timeSpent}`;
         const element = this.shadow.getElementById("task-card");
         element.draggable = true;

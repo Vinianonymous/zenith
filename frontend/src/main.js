@@ -3,14 +3,13 @@ import { loadSettings } from "./settings.js";
 const settings = loadSettings();
 import { Stopwatch, Timer } from "./stopwatch.js";
 import { sendLog } from "./api.js";
-// From 1000 lines in the other version to just this... I'm happy to rewrite zenith myself.stopwatch") as HTMLDivElement);
 const globalSBackend = new Stopwatch();
 globalSBackend.secondsElapsed = Number(localStorage.getItem("globalTime")) || 0;
 globalSBackend.cycleEnabled = settings.cycleEnabled;
 globalSBackend.cyclePeriod = settings.cyclePeriod;
 globalSBackend.tickingEnabled = settings.tickingEnabled;
 const reportInput = document.getElementById('report-input');
-function reportLog() {
+async function reportLog() {
     const text = reportInput.value;
     if (text == "")
         return;
@@ -21,7 +20,7 @@ function reportLog() {
         timestamp: date.toISOString()
     };
     try {
-        sendLog(log);
+        await sendLog(log);
     }
     catch (error) {
         console.error(`Failed to report log.`);
@@ -29,20 +28,10 @@ function reportLog() {
     reportInput.value = "";
 }
 function toggleGStopwatch() {
-    if (!globalSBackend.isCounting) {
-        start.textContent = "Stop Stopwatch";
-    }
-    else {
-        start.textContent = "Start Stopwatch";
-    }
     globalSBackend.toggle(globalStopwatchLabel);
 }
-const start = document.getElementById("start-gS");
 const globalStopwatchLabel = document.getElementById("stopwatch");
 globalSBackend.render(globalStopwatchLabel);
-start.addEventListener("click", () => {
-    toggleGStopwatch();
-});
 const cycleDialog = document.getElementById("cycle-dialog");
 const enterIC = document.getElementById("ic-btn");
 let countingIC = false;
@@ -105,14 +94,6 @@ document.addEventListener("cycle", () => {
     cycles = (cycles + 1) % messages.length;
     localStorage.setItem("cycleNumber", String(cycles));
     cycleDialog.showModal();
-});
-document.addEventListener("task-exec-init", () => {
-    if (globalSBackend.isCounting)
-        globalSBackend.toggle(globalStopwatchLabel);
-});
-document.addEventListener("task-exec-finish", () => {
-    if (!globalSBackend.isCounting)
-        globalSBackend.toggle(globalStopwatchLabel);
 });
 const saveBtn = document.getElementById("save-time-btn");
 saveBtn.addEventListener("click", () => {
@@ -313,33 +294,37 @@ document.addEventListener("task-edit", async (event) => {
 // TASK EXECUTION
 const exec_btn = document.getElementById("execute-task");
 let isExec = false;
-let startTime = 0;
+let executingTaskId = null; // null = running without a task ("None")
+let executionStart = 0;
 exec_btn.addEventListener("click", () => {
-    // Get value from selection
-    const taskID = task_exec_sel.value;
-    console.log(taskID);
-    if (taskID === "0") {
-        alert("Pick a task or run the stopwatch without pressing me!");
-    }
-    let taskT = tasks.find((task) => task.id === task_exec_sel.value);
-    if (!taskT)
-        return;
     if (!isExec) {
-        startTime = globalSBackend.secondsElapsed;
+        const selectedId = task_exec_sel.value;
+        executingTaskId = selectedId === "0" ? null : selectedId;
+        executionStart = globalSBackend.secondsElapsed;
         isExec = true;
         exec_btn.textContent = "Stop executing";
-        toggleGStopwatch();
+        if (!globalSBackend.isCounting) {
+            globalSBackend.toggle(globalStopwatchLabel);
+        }
+        return;
     }
-    else {
-        isExec = false;
-        exec_btn.textContent = "Execute";
-        //Load time into task timeSpent
-        console.log(taskT.timeSpent);
-        taskT.timeSpent += globalSBackend.secondsElapsed - startTime;
-        console.log(taskT.timeSpent, globalSBackend.secondsElapsed, startTime);
-        updateTask(taskT);
-        // Reset option select
-        task_exec_sel.value = "0";
-        toggleGStopwatch();
+    isExec = false;
+    exec_btn.textContent = "Execute";
+    if (globalSBackend.isCounting) {
+        globalSBackend.toggle(globalStopwatchLabel);
     }
+    if (executingTaskId !== null) {
+        const task = tasks.find((item) => item.id === executingTaskId);
+        if (task) {
+            task.timeSpent += globalSBackend.secondsElapsed - executionStart;
+            updateTask(task)
+                .then(() => renderTasks(tasks))
+                .catch((error) => {
+                console.error(error);
+                refreshTasks(); // reload from the DB if the write failed
+            });
+        }
+    }
+    executingTaskId = null;
+    task_exec_sel.value = "0";
 });

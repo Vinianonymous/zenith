@@ -197,7 +197,7 @@ def delete_task(del_req: DeleteRequest):
         )
 
         # Delete goal relationships
-        cursor.execute("DELETE FROM taskGoals WHERE taskId == ?", del_req.taskID)
+        cursor.execute("DELETE FROM taskGoals WHERE taskId == ?", (del_req.taskID,))
     return {"status": "ok"}
 
 

@@ -32,7 +32,7 @@ export async function deleteTask(taskID) {
         body: JSON.stringify({ taskID }),
     });
     if (!response.ok) {
-        const message = response.text();
+        const message = await response.text();
         throw new Error(`Could not delete task: ${response.status} ${message}`);
     }
     else {
