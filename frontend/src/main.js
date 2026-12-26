@@ -12,6 +12,8 @@ globalSBackend.tickingEnabled = settings.tickingEnabled;
 const reportInput = document.getElementById('report-input');
 function reportLog() {
     const text = reportInput.value;
+    if (text == "")
+        return;
     const date = new Date();
     const log = {
         id: crypto.randomUUID(),
