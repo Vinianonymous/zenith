@@ -26,6 +26,17 @@ def createTaskTable():
             )""")
 
 
+def createGoalsTable():
+    with conn:
+        cursor = conn.cursor()
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS goalList (
+                id TEXT PRIMARY KEY NOT NULL,
+                name TEXT NOT NULL
+            )
+        """)
+
+
 def createTGLTable():
     with conn:
         cursor = conn.cursor()
@@ -33,21 +44,10 @@ def createTGLTable():
             CREATE TABLE IF NOT EXISTS taskGoals (
                 taskId TEXT NOT NULL,
                 goalId TEXT NOT NULL,
-                PRIMARY KEY (taskId, goalId),
+                PRIMARY KEY (taskId, goalId), -- What is this?
                 FOREIGN KEY (taskId) REFERENCES taskList(id) ON DELETE CASCADE
+                FOREIGN KEY (goalId) REFERENCES goalList(id) ON DELETE CASCADE
         )""")
-
-
-def createGoalsTable():
-    with conn:
-        cursor = conn.cursor()
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS goalList (
-                id TEXT PRIMARY KEY NOT NULL,
-                name TEXT NOT NULL,
-                timestamp TEXT NOT NULL
-            )
-        """)
 
 
 def createICLogsTable():
@@ -248,7 +248,7 @@ def hey():
 class ICLog(BaseModel):
     id: str
     report: str
-    timestamp:str
+    timestamp: str
 
 
 @app.post("/log/IC")
@@ -257,11 +257,7 @@ def logICPerformance(log: ICLog):
         cursor = conn.cursor()
         cursor.execute(
             "INSERT INTO ICLogs VALUES (?, ?, ?)",
-            (
-                log.id,
-                log.report,
-                log.timestamp
-            ),
+            (log.id, log.report, log.timestamp),
         )
 
 
@@ -272,6 +268,51 @@ def getICLogs():
         cursor.execute("SELECT * FROM ICLogs")
         data = cursor.fetchall()
         return data
+
+
+# GOAL MANAGEMENT
+class Goal(BaseModel):
+    name: str
+    id: str
+    aTasks: list[str]
+
+
+@app.get("/goals")
+def getGoals():
+    try:
+        with conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM goalList")
+            goals = [dict(row) for row in cursor.fetchall()]
+            for goal in goals:
+
+                cursor.execute(
+                    "SELECT taskId FROM taskGoals WHERE goalId = ?", (goal["id"],)
+                )
+
+                goal["aTasks"] = [row["TaskId"] for row in cursor.fetchall()]
+            return goals
+    except sqlite3.DatabaseError as error:
+        logger.exception("Failed to Load Goals from SQLite")
+        raise HTTPException(
+            status_code=500,
+            detail="The Goal Database could not be read",
+        ) from error
+
+
+@app.post("/goals")
+def createGoal(req: Goal):
+    try:
+        with conn:
+            cursor = conn.cursor()
+            cursor.execute("INSERT INTO GoalList values (?, ?)", (req.id, req.name))
+            cursor.execute("INSERT INTO taskGoals values (?, ?)", (req.id, req.aTasks))
+    except sqlite3.DatabaseError as error:
+        logger.exception("Failed to insert goal")
+        raise HTTPException(
+            status_code=500,
+            detail="GOal could not be inserted",
+        ) from error
 
 
 app.mount("/", StaticFiles(directory=frontend_dir, html=True), name="frontend")
