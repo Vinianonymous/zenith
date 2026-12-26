@@ -1,3 +1,5 @@
+from os import error
+
 from pydantic import BaseModel
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
@@ -176,6 +178,9 @@ def deleteTask(delReq: deleteRequest):
             """,
             (deletedOrder,),
         )
+
+        # Delete goal relationships
+        cursor.execute("DELETE FROM taskGoals WHERE taskId == ?", delReq.taskID)
     return {"status": "ok"}
 
 
@@ -312,6 +317,40 @@ def createGoal(req: Goal):
         raise HTTPException(
             status_code=500,
             detail="GOal could not be inserted",
+        ) from error
+
+
+@app.put("/goals")
+def updateGoals(req: Goal):
+    try:
+        with conn:
+            cursor = conn.cursor()
+            cursor.execute("UPDATE goalList set name = ?", (req.name))
+            # Now the fun part: Updating if the goal has new tasks associated to it
+
+            cursor.executemany(
+                "INSERT OR IGNORE INTO taskGoals VALUES (?, ?)",
+                [(req.id, aTask) for aTask in req.aTasks],
+            )
+    except sqlite3.DatabaseError as error:
+        logger.exception("Failed to update a goal")
+        raise HTTPException(
+            status_code=500, detail="Goal could not be updated"
+        ) from error
+
+
+@app.delete("/goals")
+def deleteGoal(req: str):
+    try:
+        with conn:
+            cursor = conn.cursor()
+            cursor.execute("DELETE FROM goalList WHERE ? == id", req)
+            # Now the other fun part, delete every task-goal that has goal id'ed
+            cursor.execute("DELETE FROM taskGoals WHERE ? == goalId", req)
+    except sqlite3.DatabaseError as error:
+        logger.exception("Failed  to delete Goal")
+        raise HTTPException(
+            status_code=500, detail="Goal could not be deleted"
         ) from error
 
 
