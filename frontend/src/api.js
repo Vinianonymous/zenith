@@ -16,7 +16,7 @@ export async function newTask(task) {
         body: JSON.stringify(task),
     });
     if (!response.ok) {
-        const message = response.text();
+        const message = await response.text();
         throw new Error(`Could not add task: ${response.status} ${message}`);
     }
     else {
@@ -48,7 +48,7 @@ export async function updateTask(task) {
         body: JSON.stringify(task),
     });
     if (!response.ok) {
-        const message = response.text();
+        const message = await response.text();
         throw new Error(`Could not edit task:  ${response.status} ${message}`);
     }
     else {
@@ -71,13 +71,6 @@ export async function reorder(taskIds) {
         throw new Error(`Could not reorder: ${response.status} ${message}`);
     }
 }
-export async function getGoals() {
-    return [
-        { id: "goal-1", name: "Learn TypeScript", aTasksIds: [] },
-        { id: "goal-2", name: "Ship Zenith", aTasksIds: [] },
-        { id: "goal-3", name: "Exercise", aTasksIds: [] },
-    ];
-}
 export async function sendLog(req) {
     const response = await fetch(apiURL + "log/IC", {
         method: "POST",
@@ -93,4 +86,12 @@ export async function sendLog(req) {
     else {
         return await response.json();
     }
+}
+export async function getGoals() {
+    const response = await fetch(apiURL + "/goals");
+    if (!response.ok) {
+        const message = await response.text();
+        throw new Error(`Could not load tasks: ${response.status} ${message}`);
+    }
+    return await response.json();
 }

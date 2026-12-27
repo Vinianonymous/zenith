@@ -294,12 +294,12 @@ document.addEventListener("task-edit", async (event) => {
 // TASK EXECUTION
 const exec_btn = document.getElementById("execute-task");
 let isExec = false;
-let executingTaskId = null; // null = running without a task ("None")
+let executingTaskId = ""; // null = running without a task ("None")
 let executionStart = 0;
 exec_btn.addEventListener("click", () => {
     if (!isExec) {
         const selectedId = task_exec_sel.value;
-        executingTaskId = selectedId === "0" ? null : selectedId;
+        executingTaskId = selectedId === "0" ? "" : selectedId;
         executionStart = globalSBackend.secondsElapsed;
         isExec = true;
         exec_btn.textContent = "Stop executing";
@@ -313,7 +313,7 @@ exec_btn.addEventListener("click", () => {
     if (globalSBackend.isCounting) {
         globalSBackend.toggle(globalStopwatchLabel);
     }
-    if (executingTaskId !== null) {
+    if (executingTaskId !== "") {
         const task = tasks.find((item) => item.id === executingTaskId);
         if (task) {
             task.timeSpent += globalSBackend.secondsElapsed - executionStart;
@@ -325,6 +325,5 @@ exec_btn.addEventListener("click", () => {
             });
         }
     }
-    executingTaskId = null;
-    task_exec_sel.value = "0";
+    executingTaskId = "";
 });
