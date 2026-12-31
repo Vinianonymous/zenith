@@ -1,4 +1,4 @@
-import { getGoals, getTasks, addGoal } from "./api.js";
+import { getGoals, getTasks, addGoal, removeGoal, updateGoal } from "./api.js";
 import "./goal.js";
 const goalList = document.getElementById("goal-list");
 const addDiag = document.getElementById('add-goal-diag');
@@ -12,6 +12,7 @@ async function loadGoals() {
     }
     catch (error) {
         console.error(`Could not load goals`);
+        return [];
     }
 }
 goals = await loadGoals();
@@ -19,7 +20,7 @@ function buildGoalElement(goal) {
     const goalElement = document.createElement('goal-element');
     goalElement.setAttribute('goalName', goal.name);
     goalElement.setAttribute('id', goal.id);
-    goalElement.setAttribute('aTasks', JSON.stringify(goal.aTaskIds));
+    goalElement.setAttribute('aTaskIds', JSON.stringify(goal.aTaskIds ?? []));
     return goalElement;
 }
 function renderGoals() {
@@ -60,4 +61,24 @@ formElement.addEventListener('submit', async (event) => {
     refreshGoalList();
     formElement.reset();
     addDiag.close();
+});
+document.addEventListener("goal-delete", async (event) => {
+    const goalId = event.detail.goalId;
+    try {
+        await removeGoal(goalId);
+        await refreshGoalList();
+    }
+    catch (error) {
+        console.error(error);
+    }
+});
+document.addEventListener("goal-edit", async (event) => {
+    const newGoal = event.detail.newGoal;
+    try {
+        await updateGoal(newGoal);
+        await refreshGoalList();
+    }
+    catch (error) {
+        console.error(error);
+    }
 });

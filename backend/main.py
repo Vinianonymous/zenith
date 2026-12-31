@@ -367,7 +367,7 @@ def update_goals(req: Goal):
 
             cursor.executemany(
                 "INSERT OR IGNORE INTO taskGoals VALUES (?, ?)",
-                [(req.id, a_task) for a_task in req.aTaskIds],
+                [(a_task, req.id) for a_task in req.aTaskIds],
             )
     except sqlite3.DatabaseError as error:
         logger.exception("Failed to update a goal")
@@ -376,15 +376,18 @@ def update_goals(req: Goal):
         ) from error
 
 
+class delGoal(BaseModel):
+    id:str
+
 @app.delete("/goals")
-def delete_goal(req: str):
+def delete_goal(req: delGoal):
     """Delete a goal and its task associations."""
     try:
         with conn:
             cursor = conn.cursor()
-            cursor.execute("DELETE FROM goalList WHERE ? == id", req)
+            cursor.execute("DELETE FROM goalList WHERE ? == id", (req.id,))
             # Now the other fun part, delete every task-goal that has goal id'ed
-            cursor.execute("DELETE FROM taskGoals WHERE ? == goalId", req)
+            cursor.execute("DELETE FROM taskGoals WHERE ? == goalId", (req.id,))
     except sqlite3.DatabaseError as error:
         logger.exception("Failed to delete Goal")
         raise HTTPException(

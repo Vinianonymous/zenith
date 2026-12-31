@@ -127,7 +127,7 @@ export async function removeGoal(id) {
         headers: {
             "Content-Type": "application/json",
         },
-        body: id
+        body: JSON.stringify({ id })
     });
     if (!response.ok) {
         const message = await response.text();
@@ -139,7 +139,7 @@ export async function removeGoal(id) {
 }
 export async function updateGoal(goal) {
     const response = await fetch(apiURL + "goals", {
-        method: "PutT",
+        method: "PUT",
         headers: {
             "Content-Type": "application/json",
         },
