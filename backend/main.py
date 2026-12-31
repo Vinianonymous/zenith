@@ -53,7 +53,7 @@ def create_tgl_table():
                 taskId TEXT NOT NULL,
                 goalId TEXT NOT NULL,
                 PRIMARY KEY (taskId, goalId), -- What is this?
-                FOREIGN KEY (taskId) REFERENCES taskList(id) ON DELETE CASCADE
+                FOREIGN KEY (taskId) REFERENCES taskList(id) ON DELETE CASCADE,
                 FOREIGN KEY (goalId) REFERENCES goalList(id) ON DELETE CASCADE
         )""")
 
@@ -311,7 +311,7 @@ class Goal(BaseModel):
 
     name: str
     id: str
-    aTasks: list[str]
+    aTaskIds: list[str]
 
 
 @app.get("/goals")
@@ -344,7 +344,10 @@ def create_goal(req: Goal):
         with conn:
             cursor = conn.cursor()
             cursor.execute("INSERT INTO GoalList values (?, ?)", (req.id, req.name))
-            cursor.execute("INSERT INTO taskGoals values (?, ?)", (req.id, req.aTasks))
+            cursor.executemany(
+                "INSERT INTO taskGoals values (?, ?)",
+                [(req.id, taskId) for taskId in req.aTaskIds],
+            )
     except sqlite3.DatabaseError as error:
         logger.exception("Failed to insert goal")
         raise HTTPException(
@@ -359,12 +362,12 @@ def update_goals(req: Goal):
     try:
         with conn:
             cursor = conn.cursor()
-            cursor.execute("UPDATE goalList set name = ?", (req.name))
+            cursor.execute("UPDATE goalList set name = ?", (req.name,))
             # Now the fun part: Updating if the goal has new tasks associated to it
 
             cursor.executemany(
                 "INSERT OR IGNORE INTO taskGoals VALUES (?, ?)",
-                [(req.id, a_task) for a_task in req.aTasks],
+                [(req.id, a_task) for a_task in req.aTaskIds],
             )
     except sqlite3.DatabaseError as error:
         logger.exception("Failed to update a goal")

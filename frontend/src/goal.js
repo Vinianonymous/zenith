@@ -21,4 +21,4 @@ class Goal extends HTMLElement {
         // Goal Actions definitions
     }
 }
-customElements.define("goal", Goal);
+customElements.define("goal-element", Goal);

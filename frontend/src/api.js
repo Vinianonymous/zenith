@@ -105,3 +105,51 @@ export async function getGoals() {
     }
     return await response.json();
 }
+export async function addGoal(goal) {
+    const response = await fetch(apiURL + "goals", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(goal)
+    });
+    if (!response.ok) {
+        const message = await response.text();
+        throw new Error(`Could not add goal: ${response.status} ${message}`);
+    }
+    else {
+        return await response.json();
+    }
+}
+export async function removeGoal(id) {
+    const response = await fetch(apiURL + "goals", {
+        method: "DELETE",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: id
+    });
+    if (!response.ok) {
+        const message = await response.text();
+        throw new Error(`Could not remove goal: ${response.status} ${message}`);
+    }
+    else {
+        return await response.json();
+    }
+}
+export async function updateGoal(goal) {
+    const response = await fetch(apiURL + "goals", {
+        method: "PutT",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(goal)
+    });
+    if (!response.ok) {
+        const message = await response.text();
+        throw new Error(`Could not update goal: ${response.status} ${message}`);
+    }
+    else {
+        return await response.json();
+    }
+}

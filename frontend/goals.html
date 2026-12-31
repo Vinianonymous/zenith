@@ -9,6 +9,17 @@
 </head>
 
 <body>
+  <dialog id="add-goal-diag">
+    <form id="add-goal-form">
+      <label for="name">Name</label>
+      <input name="name" id="nameI">
+      <label for="tasks">Associated Tasks</label>
+      <select name="aTask" multiple id="sel-tasks">
+        <!--TODO: inject task names here as opt elements-->
+      </select>
+      <input type="submit" value="Add">
+    </form>
+  </dialog>
   <header>
     <h1>Zenith</h1>
     <nav>
