@@ -294,11 +294,15 @@ def log_ic_performance(log: ICLog):
 @app.get("/log/IC")
 def get_ic_logs():
     """Return every stored IC performance log entry."""
-    with conn:
-        cursor = conn.cursor()
-        cursor.execute("SELECT * FROM ICLogs")
-        data = cursor.fetchall()
-        return data
+    try:
+        with conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM ICLogs")
+            data = cursor.fetchall()
+            return data
+    except sqlite3.OperationalError:
+        print("Could not load IC logs")
+        return []
 
 
 # GOAL MANAGEMENT

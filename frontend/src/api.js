@@ -87,8 +87,18 @@ export async function sendLog(req) {
         return await response.json();
     }
 }
+export async function getLogs() {
+    const response = await fetch(apiURL + "log/IC");
+    if (!response.ok) {
+        const message = await response.text();
+        throw new Error(`Could not report IC log: ${response.status} ${message}`);
+    }
+    else {
+        return await response.json();
+    }
+}
 export async function getGoals() {
-    const response = await fetch(apiURL + "/goals");
+    const response = await fetch(apiURL + "goals");
     if (!response.ok) {
         const message = await response.text();
         throw new Error(`Could not load tasks: ${response.status} ${message}`);

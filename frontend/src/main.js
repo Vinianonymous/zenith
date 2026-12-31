@@ -321,9 +321,7 @@ exec_btn.addEventListener("click", () => {
                 .then(() => renderTasks(tasks))
                 .catch((error) => {
                 console.error(error);
-                refreshTasks(); // reload from the DB if the write failed
             });
         }
     }
-    executingTaskId = "";
 });

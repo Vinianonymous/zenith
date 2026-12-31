@@ -1,7 +1,7 @@
 [project]
 name = "zenith"
-version = "0.1.0"
-description = "Add your description here"
+version = "0.5.1"
+description = "A simple task-manager, centered in time-tracking regarding your tasks"
 readme = "README.md"
 authors = [
     { name = "Vinicius Rodrigues", email = "rodriguesdeoliveiravini@gmail.com" }

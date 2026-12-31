@@ -347,3 +347,7 @@ dialog button {
     padding: 1.25rem;
   }
 }
+
+#report {
+  background-color: var(--accent);
+}
