@@ -14,7 +14,7 @@ function renderIC() {
     logs.forEach((log) => {
         const element = document.createElement('p');
         element.textContent = `${log.report} at ${log.timestamp}`;
-        element.className = '.report';
+        element.className = 'report';
         reports_holder.appendChild(element);
     });
 }
