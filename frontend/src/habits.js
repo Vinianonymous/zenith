@@ -25,7 +25,8 @@ function buildHabitRow(habit) {
     nameCell.textContent = habit.name;
     row.appendChild(nameCell);
     // Render weekdays
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 7; i++) {
+        // TODO: Placeholder, I will change this for buttons once the time comes
         const day = document.createElement('td');
         if (habit.weekdays[i] == 1) {
             day.textContent = "Required";
@@ -54,3 +55,6 @@ function renderHabitTable() {
 }
 renderHabitTable();
 export {};
+// Habit addition
+// habit deletion
+// habit edition
