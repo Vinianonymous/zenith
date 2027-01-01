@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zenith</title>
+  <link href="css/style.css" rel="stylesheet" />
+</head>
+<body>
+    <dialog id="add-habit-dialog">
+        <form id="add-form">
+            <label>Name</label>
+            <input name="name">
+            <label>Weekdays</label>
+            <select id="weekday" name="weekdays">
+                <option value="sunday">Sunday</option>
+                <option value="monday">Monday</option>
+                <option value="tuesday">Tuesday</option>
+                <option value="wednesday">Wednesday</option>
+                <option value="thursday">Thursday</option>
+                <option value="friday">Friday</option>
+                <option value="saturday">Saturday</option>
+            </select>
+            <input type="submit" value="Add habit">
+        </form>
+    </dialog>
+    <dialog id="rmb-dialog">
+        <label>Name</label>
+        <form id="rmb-dialog-form">
+        <input name="name">
+        <label>Weekdays</label>
+        <select id="weekday" name="weekdays">
+            <option value="sunday">Sunday</option>
+            <option value="monday">Monday</option>
+            <option value="tuesday">Tuesday</option>
+            <option value="wednesday">Wednesday</option>
+            <option value="thursday">Thursday</option>
+            <option value="friday">Friday</option>
+            <option value="saturday">Saturday</option>
+        </select>
+        <input type="submit" value="Save changes">
+        </form>
+        <button id="del-btn">Delete habits</button> 
+    </dialog>
+  <header>
+    <div class="brand">
+      <h1>Zenith</h1>
+    </div>
+    <nav>
+      <a class="actual">Home</a>
+      <a href="goals.html">Goals</a>
+      <a href="settings.html">Settings</a>
+      <a href="about.html">About Zenith</a>
+    </nav>
+  </header>
+  <main>
+    <div id="habit-display">
+        <table id="habit-table">
+            <!-- TODO: Mark borders and get even, max width ig?-->
+            <tr>
+                <th>Habit</th>
+                <th>Sunday</th>
+                <th>Monday</th>
+                <th>Tuesday</th>
+                <th>Wednesday</th>
+                <th>Thursday</th>
+                <th>Friday</th>
+                <th>Saturday</th>
+            </tr>
+        </table>
+    </div>
+
+    <button>Add habit</button>
+  </main>
+  
+
+</html>
