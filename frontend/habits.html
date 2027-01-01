@@ -30,13 +30,13 @@
         <input name="name">
         <label>Weekdays</label>
         <select id="weekday" name="weekdays">
-            <option value="sunday">Sunday</option>
-            <option value="monday">Monday</option>
-            <option value="tuesday">Tuesday</option>
-            <option value="wednesday">Wednesday</option>
-            <option value="thursday">Thursday</option>
-            <option value="friday">Friday</option>
-            <option value="saturday">Saturday</option>
+            <option value="0">Sunday</option>
+            <option value="1">Monday</option>
+            <option value="2">Tuesday</option>
+            <option value="3">Wednesday</option>
+            <option value="4">Thursday</option>
+            <option value="5">Friday</option>
+            <option value="6">Saturday</option>
         </select>
         <input type="submit" value="Save changes">
         </form>
@@ -46,7 +46,7 @@
     <div class="brand">
       <h1>Zenith</h1>
     </div>
-    <nav>
+    <nav> 
       <a class="actual">Home</a>
       <a href="goals.html">Goals</a>
       <a href="settings.html">Settings</a>
@@ -72,7 +72,7 @@
         </table>
     </div>
 
-    <button>Add habit</button>
+    <button id="add-btn">Add habit</button>
 
   </main>
   <script src="src/habits.js" type="module"></script>
