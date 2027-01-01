@@ -13,7 +13,6 @@ class GoalElement extends HTMLElement {
         const id = this.getAttribute('id');
         // Build HTML
         this.shadow.innerHTML = `
-      <link rel="stylesheet" href="css/style.css" />
       <dialog id="edition-dialog">
         <form id="form">
           <label for="name">Goal Name</label>

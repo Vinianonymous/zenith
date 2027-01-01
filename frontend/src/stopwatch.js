@@ -37,9 +37,6 @@ export class Stopwatch {
             this.isCounting = false;
             clearInterval(this.id);
         }
-        if (label && label.classList) {
-            label.classList.toggle("running", this.isCounting);
-        }
     }
 }
 export class Timer {
@@ -70,9 +67,6 @@ export class Timer {
         else {
             this.isCounting = false;
             clearInterval(this.id);
-        }
-        if (label && label.classList) {
-            label.classList.toggle("running", this.isCounting);
         }
     }
 }
