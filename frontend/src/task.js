@@ -1,3 +1,4 @@
+import { getGoals } from "./api.js";
 class TaskElement extends HTMLElement {
     shadow;
     constructor() {
@@ -35,6 +36,11 @@ class TaskElement extends HTMLElement {
                     <label id="timeSpent">Time Spent on Task: 0</label>
                     <p id="taskID"></p>
                     <br>
+                    <fieldset id="goal-options">
+                        <legend>Goals:</legend>
+                       <!-- checkboxes injected by main.ts -->
+                    </fieldset>
+
                     <button id="save-changes-btn" type="submit">Save</button>
                     <button id="cancel-btn" type="button">Cancel</button>
                 </form>
@@ -48,6 +54,7 @@ class TaskElement extends HTMLElement {
                 <button id="delete-button">Delete</button>
             </div>
         `;
+        const goalOptions = this.shadow.getElementById('goal-options');
         const titleLabel = this.shadow.getElementById('titleI');
         const orderLabel = this.shadow.getElementById('order');
         titleLabel.textContent = title;
@@ -80,7 +87,22 @@ class TaskElement extends HTMLElement {
         const form = this.shadow.getElementById("edit-form");
         const editDialog = this.shadow.getElementById("task-dialog");
         const editButton = this.shadow.getElementById("task-edit-button");
+        const refreshGoals = async () => {
+            const goals = await getGoals();
+            goalOptions.innerHTML = "<legend>Goals:</legend>";
+            goals.forEach((goal) => {
+                const label = document.createElement("label");
+                const box = document.createElement('input');
+                box.type = "checkbox";
+                box.name = "goals";
+                box.value = goal.id;
+                if (associatedGoals.includes(goal.id))
+                    label.append(box, ` ${goal.name}`);
+                goalOptions.appendChild(label);
+            });
+        };
         editButton.addEventListener("click", () => {
+            refreshGoals();
             editDialog.showModal();
         });
         const cancelButton = this.shadow.getElementById("cancel-btn");
@@ -114,4 +136,3 @@ class TaskElement extends HTMLElement {
     }
 }
 customElements.define("task-element", TaskElement);
-export {};

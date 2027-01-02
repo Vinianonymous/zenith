@@ -10,6 +10,7 @@ class GoalElement extends HTMLElement {
         const name = this.getAttribute("goalName") || "Unnamed goal!";
         const rawIds = this.getAttribute('aTaskIds');
         const aTaskIds = JSON.parse(rawIds);
+        console.log(aTaskIds);
         const id = this.getAttribute('id');
         // Build HTML
         this.shadow.innerHTML = `
@@ -17,8 +18,9 @@ class GoalElement extends HTMLElement {
         <form id="form">
           <label for="name">Goal Name</label>
           <input name="name" id='name'>
-          <label>Associated Tasks</label>
-          <select name="aTaskIds" id="sel" multiple></select>
+          <fieldset id="sel">
+                <legend>Tasks:</legend>
+          </fieldset>
           <input type="submit" value="Edit">
         </form>
       </dialog>
@@ -46,24 +48,27 @@ class GoalElement extends HTMLElement {
             const tasks = await getTasks();
             editName.value = name;
             tasks.forEach((task) => {
-                const option = document.createElement('option');
-                option.value = task.id;
-                if (aTaskIds.includes(task.id)) {
-                    option.selected = true;
-                }
-                option.text = task.title;
+                const option = document.createElement('label');
+                const check = document.createElement('input');
+                check.type = 'checkbox';
+                check.value = task.id;
+                check.name = 'tasks';
+                if (aTaskIds.includes(task.id))
+                    check.checked = true;
+                option.append(check, `${task.title}`);
                 editSel.appendChild(option);
             });
             editDiag.showModal();
         });
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
+            console.log(aTaskIds);
             // build the new goal and send api req
-            const data = new FormData(form);
+            const formD = new FormData(form);
             const newGoal = {
-                name: data.get('name'),
+                name: formD.get('name'),
                 id: id,
-                aTaskIds: data.getAll('aTaskIds')
+                aTaskIds: formD.getAll('tasks').map(String),
             };
             const editEvent = new CustomEvent("goal-edit", {
                 detail: {

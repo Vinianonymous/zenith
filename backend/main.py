@@ -327,7 +327,7 @@ def get_goals():
                     "SELECT taskId FROM taskGoals WHERE goalId = ?", (goal["id"],)
                 )
 
-                goal["aTasks"] = [row["TaskId"] for row in cursor.fetchall()]
+                goal["aTaskIds"] = [row["TaskId"] for row in cursor.fetchall()]
             return goals
     except sqlite3.DatabaseError as error:
         logger.exception("Failed to Load Goals from SQLite")
@@ -346,7 +346,7 @@ def create_goal(req: Goal):
             cursor.execute("INSERT INTO GoalList values (?, ?)", (req.id, req.name))
             cursor.executemany(
                 "INSERT INTO taskGoals values (?, ?)",
-                [(req.id, taskId) for taskId in req.aTaskIds],
+                [(taskId, req.id) for taskId in req.aTaskIds],
             )
     except sqlite3.DatabaseError as error:
         logger.exception("Failed to insert goal")
@@ -362,9 +362,11 @@ def update_goals(req: Goal):
     try:
         with conn:
             cursor = conn.cursor()
-            cursor.execute("UPDATE goalList set name = ?", (req.name,))
+            cursor.execute(
+                "UPDATE goalList set name = ? WHERE id= ?", (req.name, req.id)
+            )
             # Now the fun part: Updating if the goal has new tasks associated to it
-
+            cursor.execute("DELETE FROM taskGoals WHERE goalId = ?", (req.id,))
             cursor.executemany(
                 "INSERT OR IGNORE INTO taskGoals VALUES (?, ?)",
                 [(a_task, req.id) for a_task in req.aTaskIds],
@@ -377,7 +379,8 @@ def update_goals(req: Goal):
 
 
 class delGoal(BaseModel):
-    id:str
+    id: str
+
 
 @app.delete("/goals")
 def delete_goal(req: delGoal):

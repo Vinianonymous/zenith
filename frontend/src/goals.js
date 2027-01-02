@@ -57,7 +57,7 @@ formElement.addEventListener('submit', async (event) => {
         aTaskIds: aTaskIds,
         id: crypto.randomUUID()
     };
-    addGoal(goal);
+    await addGoal(goal);
     refreshGoalList();
     formElement.reset();
     addDiag.close();

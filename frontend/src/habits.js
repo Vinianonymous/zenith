@@ -1,5 +1,6 @@
 // Element declarations
-//         add-diag
+//         add
+const add_btn = document.getElementById('add-btn');
 const add_habit_dialog = document.getElementById('add-habit-dialog');
 const add_habit_form = document.getElementById('add-form');
 //          rmb
@@ -54,7 +55,17 @@ function renderHabitTable() {
     });
 }
 renderHabitTable();
-export {};
 // Habit addition
+add_btn.addEventListener('click', () => {
+    add_habit_dialog.showModal();
+});
+add_habit_form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const form = new FormData(add_habit_form);
+    const rawDays = form.getAll('weekdays');
+    // work here next vini
+    add_habit_dialog.close();
+    add_habit_form.reset();
+});
+export {};
 // habit deletion
-// habit edition
